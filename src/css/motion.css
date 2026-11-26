@@ -1,0 +1,105 @@
+/* ============ Movimiento: transiciones de página, titulares, efectos de puntero ============ */
+
+/* ---- transición entre páginas (View Transitions) ---- */
+.site-header{view-transition-name:site-header}
+.progress{view-transition-name:progress}
+::view-transition-group(site-header),::view-transition-group(progress){animation-duration:0s}
+::view-transition-old(root){animation:vt-out .26s var(--ease-in) both}
+::view-transition-new(root){animation:vt-in .6s var(--ease) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-10px) scale(.995);filter:blur(3px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(22px)}}
+html.vt #vista>*{animation:none}
+
+/* ---- titulares por palabras ---- */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .02em .12em;margin:-.04em -.02em -.12em}
+.w>span{display:inline-block;transform:translateY(112%);animation:wup .95s var(--ease) both;animation-delay:calc(var(--k,0)*70ms + var(--d,0ms))}
+@keyframes wup{to{transform:none}}
+.rv .w>span{animation-play-state:paused}
+.rv.in .w>span{animation-play-state:running}
+.hero h1 em .w>span{background:linear-gradient(100deg,var(--sky),var(--cyan) 65%,#b4f1ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.page-hero h1 .grad-text .w>span{background:linear-gradient(100deg,#fff 10%,var(--sky) 55%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-text .w{padding-right:.06em}
+
+/* ---- apariciones variadas ---- */
+.rv.zoom{transform:scale(.94) translateY(20px)}
+.rv.zoom.in{transform:none}
+.rv.left{transform:translateX(-34px)}.rv.right{transform:translateX(34px)}
+.rv.left.in,.rv.right.in{transform:none}
+.rv .eyebrow::before{transform:scaleX(0);transform-origin:left;transition:transform .9s .15s var(--ease)}
+.rv.in .eyebrow::before,.hero .eyebrow::before,.page-hero .eyebrow::before{transform:none}
+.sec-head .eyebrow::before{transition-delay:.25s}
+
+/* ---- imágenes: entrada suave ---- */
+@keyframes imgin{from{opacity:0;transform:scale(1.045);filter:blur(6px)}}
+.pc-media img,.pgal-main img,.line .th img,.split .photo img,.about-grid img,.cat.big .art img{animation:imgin .9s var(--ease) both}
+
+/* ---- inclinación 3D + foco de luz ---- */
+.cat,.proj-card,.info-card,.pc{--rx:0deg;--ry:0deg;will-change:transform}
+.cat:hover,.proj-card:hover,.info-card:hover,.pc:hover{transform:perspective(900px) translateY(-6px) rotateX(var(--rx)) rotateY(var(--ry))}
+.cat,.proj-card,.info-card,.pc{transition:transform .5s var(--ease),box-shadow .45s,border-color .3s}
+.cat:hover,.proj-card:hover,.info-card:hover,.pc:hover{transition:transform .12s linear,box-shadow .45s,border-color .3s}
+.proj-card::before,.info-card::before{content:"";position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;transition:opacity .4s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(47,128,255,.12),transparent 60%)}
+.proj-card:hover::before,.info-card:hover::before{opacity:1}
+.info-card{position:relative;overflow:hidden}.info-card>*{position:relative}
+
+/* ---- botones magnéticos ---- */
+.btn{--tx:0px;--ty:0px}
+.btn:not(.sm):hover{transform:translate3d(var(--tx),calc(var(--ty) - 2px),0)}
+
+/* ---- portada: capas extra ---- */
+.hero .glow{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(620px circle at var(--gx,72%) var(--gy,40%),rgba(79,216,255,.16),transparent 62%);transition:background .2s}
+.hero .scan{position:absolute;left:0;right:0;top:0;height:2px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgba(79,216,255,.9),transparent);box-shadow:0 0 22px 6px rgba(79,216,255,.35)}
+.hero[data-slide="seguridad"] .scan{opacity:.55;animation:scan 7s ease-in-out infinite}
+@keyframes scan{0%{top:6%}50%{top:92%}100%{top:6%}}
+.rec{position:absolute;left:auto;right:var(--edge);bottom:96px;z-index:1;display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(5,15,26,.6);border:1px solid rgba(140,203,255,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:700 12px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.08em;color:#fff}
+.rec i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1.2s steps(2,start) infinite}
+.rec time{font-variant-numeric:tabular-nums;color:var(--sky)}
+@keyframes blink{to{opacity:.15}}
+.hero-copy-wrap{transform:translate3d(0,calc(var(--sy,0)*.16px),0);opacity:calc(1 - var(--sy,0)/760)}
+.hero-copy>*{animation-fill-mode:backwards}
+
+/* ---- parallax por elemento ---- */
+[data-parallax]{--p:.5}
+.split .photo img[data-parallax],.about-grid img[data-parallax]{transform:translate3d(0,calc((var(--p) - .5)*-46px),0) scale(1.14)}
+.split .photo:hover img[data-parallax]{transform:translate3d(0,calc((var(--p) - .5)*-46px),0) scale(1.2)}
+
+/* ---- vuelo al carrito ---- */
+.fly{position:fixed;z-index:400;left:0;top:0;width:54px;height:54px;border-radius:50%;pointer-events:none;background:#fff center/contain no-repeat;box-shadow:0 10px 30px rgba(7,22,42,.4);border:3px solid var(--blue)}
+.cart-btn.wiggle{animation:wiggle .7s var(--ease)}
+@keyframes wiggle{20%{transform:rotate(-8deg) scale(1.1)}45%{transform:rotate(6deg) scale(1.12)}70%{transform:rotate(-3deg)}}
+
+/* ---- planificador: resultados con entrada escalonada ---- */
+#pl-out li{animation:view-in .5s var(--ease) both;animation-delay:calc(var(--n,0)*55ms)}
+.pl-card output{display:inline-block;animation:pop .35s var(--ease)}
+@keyframes pop{40%{transform:scale(1.35)}}
+
+/* ---- volver arriba ---- */
+.totop{position:fixed;right:18px;bottom:18px;z-index:90;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--navy-800);color:#fff;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:opacity .35s,transform .5s var(--ease),background .25s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop:hover{background:var(--blue)}
+.totop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.totop .ring{position:absolute;inset:0;width:52px;height:52px;transform:rotate(-90deg)}
+.totop .ring circle{fill:none;stroke:var(--cyan);stroke-width:2.5;stroke-dasharray:151;stroke-dashoffset:calc(151 - 151*var(--prog,0));stroke-linecap:round}
+
+/* ---- detalles ---- */
+.marquee-mask{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.footer::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),var(--cyan),var(--amber),var(--cyan),var(--blue),transparent);background-size:200% 100%;animation:slide 7s linear infinite}
+@keyframes slide{to{background-position:200% 0}}
+.prose a,.src a,.policy .srcs a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .4s var(--ease);text-decoration:none!important}
+.prose a:hover,.src a:hover,.policy .srcs a:hover{background-size:100% 1.5px}
+.section.band{background:var(--surface);border-block:1px solid var(--line)}
+.section.mesh{background:radial-gradient(60% 50% at 8% 0%,rgba(47,128,255,.08),transparent 70%),radial-gradient(50% 50% at 100% 100%,rgba(79,216,255,.08),transparent 70%)}
+.btn.amber{background:linear-gradient(135deg,#ffc83a,var(--amber) 55%,#ff9d1c)}
+.btn:not(.ghost):not(.ghost-dark):not(.white):not(.amber){background:linear-gradient(135deg,#4a93ff,var(--blue) 50%,#1f6ae6)}
+.tab[aria-selected="true"] svg{animation:tabpop .6s var(--ease)}
+@keyframes tabpop{40%{transform:scale(1.25) rotate(-6deg)}}
+
+@media (max-width:900px){.rec{display:none}.totop{right:12px;bottom:12px}}
+@media (hover:none){.cat:hover,.proj-card:hover,.info-card:hover,.pc:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.hero .scan,.rec i,.footer::after{animation:none}.w>span{transform:none}}
+.about-grid .photo{border-radius:26px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.about-grid .photo img{border-radius:0;box-shadow:none;aspect-ratio:4/3.2}
+@media (max-width:1000px){
+  .p-info .buy{position:sticky;bottom:10px;z-index:40;padding:8px;border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--shadow);border:1px solid var(--line)}
+}
+main{overflow-x:clip}

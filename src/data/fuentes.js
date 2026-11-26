@@ -1,0 +1,37 @@
+// Fichas de catálogo empleadas en la revisión visual. Ver procedencia y permisos en DOCUMENTACION.md.
+const FOTOS = {
+  '3245064115049':'https://www.cmatic.cl/shop/411504-interruptor-diferencial-dx3-id-2p-25a-30ma-tipo-ac-411504-legrand-6196',
+  '3606480587689':'https://eecol.cl/interruptores/9187-interruptor-automatico-1p-40a-c-6ka-easy-9.html',
+  '4002632921162':'https://martor.com/es-ES/p/hoja-secumax-no-3550',
+  '4002632972133':'https://www.tooler.eu/catalog/product/view/id/610200/',
+  '6976391034020':'https://www.compumaxonline.com/product/9494/camara-ip-wifi-pt-full-color-3mp-vision-nocturna-sirena-110db-exterior-interior',
+  '7506181316136':'https://eecol.cl/placas-para-armar/253-placa-1-puesto-blanco-tecnopolimero.html',
+  '7506181316471':'https://rhona.cl/producto/2504/placa-polimero-blanca.html',
+  '7807371007941':'https://lexo.cl/products/tablero-embutido-8-polos-tapa-color-blanco-lh-ip41-lexo',
+  '7807371008054':'https://lexo.cl/products/barra-repartidora-tetrapolar-7-polos-4-barras-125a-jh8407-lexo',
+  '7807371009709':'https://lexo.cl/products/conector-conico-amarillo-e-44-bl50',
+  '7807371009723':'https://lexo.cl/products/conector-conico-amarillo-e-44-bolsa-100-lexo',
+  '7891265005069':'https://www.starrett.com/products/power-tool-accessories-and-hand-tools/hole-saws/fast-cut-bi-metal-hole-saws/FCH0218-G',
+  '8011564062207':'https://www.gewiss.com/cl/es/products/product.1000002.1000085.GW40104',
+  '8012199665399':'https://www.bticino.com/products/bt-am5180',
+  '3245064076722':'https://www.legrand.cl/es/productos/dx3-interruptor-magnetotermico-dx3-6000-10ka-1-polo-230400v-25a-curva-407672',
+  '7891265005120':'https://starrett.com.br/serra-copo-25mm',
+};
+
+const COPY_PRODUCTO = {
+  '3245064115049':'Diferencial Legrand DX³-ID de dos polos, 25 A, 30 mA y tipo AC según el código consultado. Verifica que corresponda al diseño de tu tablero antes de elegirlo.',
+  '3606480587689':'Completa tu tablero con un automático Easy9 de un polo, 40 A y curva C. Revisa la capacidad de corte que exige tu proyecto y confirma el marcado de la unidad.',
+  '4002632921162':'Renueva el cabezal de tu herramienta MARTOR compatible. Contrasta la referencia 3550 y la presentación disponible antes de pedirlo.',
+  '4002632972133':'Abre cajas y corta film con una hoja protegida. El SECUMAX 150 integra corte y raspado en una herramienta compacta para uso de taller.',
+  '7506181316136':'Dale un acabado limpio a un punto Màtix de un módulo. La placa blanca va sobre el soporte compatible de la serie.',
+  '7506181316471':'Remata dos mecanismos Màtix con una sola placa blanca. Confirma el soporte de la misma línea antes de cerrar tu lista.',
+  '7807371007941':'Organiza las protecciones en un gabinete de empotrar con tapa blanca. Revisa que sus ocho polos y la profundidad disponible se ajusten a tu tablero.',
+  '7807371008054':'Ordena la distribución del tablero con una barra Lexo tetrapolar de siete polos y 125 A. Confirma medidas y configuración con tu instalador.',
+  '7807371009709':'Bolsa de 50 conectores Lexo E-44 para preparar uniones de conductores. Comprueba en la ficha los calibres admitidos para tu trabajo.',
+  '7807371009723':'Bolsa de 100 conectores Lexo E-44 para abastecer varios puntos de conexión. El cono amarillo permite reconocer la referencia, pero la compatibilidad se confirma por ficha.',
+  '7891265005069':'Abre un paso de 54 mm con una sierra copa Starrett Fast Cut. Confirma el mandril y el material que vas a perforar antes de elegir.',
+  '8011564062207':'Organiza dos niveles de protecciones en un gabinete Gewiss de 24 módulos. La puerta transparente facilita una inspección visual del tablero.',
+  '6901800710608':'Automático CHINT de un polo, 16 A y curva C para tableros que requieran esa referencia. Contrasta la capacidad de corte, el calibre y el diseño del circuito.',
+  '6976391034020':'Explora una opción IMOU para supervisar accesos exteriores por Wi-Fi. Confirma modelo, alcance de señal y opciones de grabación antes de definir el sistema.',
+  '210235XQGG3263000005':'Cámara analógica UNV para un sistema con grabador compatible. Compara el ángulo que necesitas con el lente de 2,8 mm indicado en el inventario y verifica el modelo exacto.',
+};
