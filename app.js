@@ -1487,7 +1487,6 @@ const FOTOS = {
   '4002632972133':'https://www.tooler.eu/catalog/product/view/id/610200/',
   '6976391034020':'https://www.compumaxonline.com/product/9494/camara-ip-wifi-pt-full-color-3mp-vision-nocturna-sirena-110db-exterior-interior',
   '7506181316136':'https://eecol.cl/placas-para-armar/253-placa-1-puesto-blanco-tecnopolimero.html',
-  '7506181316471':'https://rhona.cl/producto/2504/placa-polimero-blanca.html',
   '7807371007941':'https://lexo.cl/products/tablero-embutido-8-polos-tapa-color-blanco-lh-ip41-lexo',
   '7807371008054':'https://lexo.cl/products/barra-repartidora-tetrapolar-7-polos-4-barras-125a-jh8407-lexo',
   '7807371009709':'https://lexo.cl/products/conector-conico-amarillo-e-44-bl50',
@@ -1499,13 +1498,25 @@ const FOTOS = {
   '7891265005120':'https://starrett.com.br/serra-copo-25mm',
 };
 
+const FOTOS_SERIE = {
+  '6901800710585':'CHINT NXB-63H de 1 polo',
+  '6901800710592':'CHINT NXB-63H de 1 polo',
+  '6901800710608':'CHINT NXB-63H de 1 polo',
+  '6901800711018':'CHINT NXB-63H de 2 polos',
+  '6901800711025':'CHINT NXB-63H de 2 polos',
+  '6901800711032':'CHINT NXB-63H de 2 polos',
+  '6901800711049':'CHINT NXB-63H de 2 polos',
+  '6901800711056':'CHINT NXB-63H de 2 polos',
+  '7506181300593':'BTicino Màtix AM5001',
+  '8012199665443':'BTicino Màtix AM5113'
+};
+
 const COPY_PRODUCTO = {
   '3245064115049':'Diferencial Legrand DX³-ID de dos polos, 25 A, 30 mA y tipo AC según el código consultado. Verifica que corresponda al diseño de tu tablero antes de elegirlo.',
   '3606480587689':'Completa tu tablero con un automático Easy9 de un polo, 40 A y curva C. Revisa la capacidad de corte que exige tu proyecto y confirma el marcado de la unidad.',
   '4002632921162':'Renueva el cabezal de tu herramienta MARTOR compatible. Contrasta la referencia 3550 y la presentación disponible antes de pedirlo.',
   '4002632972133':'Abre cajas y corta film con una hoja protegida. El SECUMAX 150 integra corte y raspado en una herramienta compacta para uso de taller.',
   '7506181316136':'Dale un acabado limpio a un punto Màtix de un módulo. La placa blanca va sobre el soporte compatible de la serie.',
-  '7506181316471':'Remata dos mecanismos Màtix con una sola placa blanca. Confirma el soporte de la misma línea antes de cerrar tu lista.',
   '7807371007941':'Organiza las protecciones en un gabinete de empotrar con tapa blanca. Revisa que sus ocho polos y la profundidad disponible se ajusten a tu tablero.',
   '7807371008054':'Ordena la distribución del tablero con una barra Lexo tetrapolar de siete polos y 125 A. Confirma medidas y configuración con tu instalador.',
   '7807371009709':'Bolsa de 50 conectores Lexo E-44 para preparar uniones de conductores. Comprueba en la ficha los calibres admitidos para tu trabajo.',
@@ -1881,7 +1892,8 @@ const brandOf = n => (BRAND_LIST.find(([, re]) => re.test(plain(n))) || [''])[0]
 const PRODS = CATALOGO.map(p => ({
   ...p,
   brand: brandOf(p.name),
-  photo: !!FOTOS[p.sku],
+  photo: !!(FOTOS[p.sku] || FOTOS_SERIE[p.sku]),
+  serie: !FOTOS[p.sku] && FOTOS_SERIE[p.sku] || '',
   desc: COPY_PRODUCTO[p.sku] || p.description,
   cat: CATEGORIAS[p.group] || p.group,
   hay: plain(`${p.name} ${p.sku} ${brandOf(p.name)} ${CATEGORIAS[p.group] || ''}`),
@@ -1897,7 +1909,10 @@ const art = p => window.illustration ? window.illustration({ n: p.name, sku: p.s
 const productImg = (p, size = 720) => `<img src="${asset(`productos/${p.sku}-${size}.webp`)}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="${size}" height="${size}">`;
 
 const Cart = {
-  items: store.get('cart', []).filter(i => BY_SKU.has(i.sku)),
+  items: (() => { const raw = store.get('cart', []); if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    return raw.filter(i => i && typeof i.sku === 'string' && BY_SKU.has(i.sku) && !seen.has(i.sku) && seen.add(i.sku))
+      .map(i => ({ sku: i.sku, qty: Math.max(0, Math.min(BY_SKU.get(i.sku).stock, Math.floor(+i.qty) || 0)) })).filter(i => i.qty > 0); })(),
   subs: new Set(),
   save() { store.set('cart', this.items); this.subs.forEach(f => f()); },
   count() { return this.items.reduce((n, i) => n + i.qty, 0); },
@@ -2031,7 +2046,7 @@ function card(p, i = 0) {
   return `<article class="pc rv" style="--i:${Math.min(i % 8, 7)}" data-sku="${esc(p.sku)}">
     <div class="pc-media">${media}
       <div class="badges">${p.brand ? `<span class="badge">${esc(p.brand)}</span>` : ''}${st === 'low' ? `<span class="badge low">${stockText(p)}</span>` : ''}${st === 'out' ? '<span class="badge out">Sin stock</span>' : ''}</div>
-      ${p.photo ? '' : '<span class="ref">Ilustración referencial</span>'}
+      ${p.serie ? '<span class="ref">Foto de la serie</span>' : p.photo ? '' : '<span class="ref">Ilustración referencial</span>'}
     </div>
     <div class="pc-body">
       <span class="pc-brand">${esc(p.cat)}</span>
@@ -2117,7 +2132,7 @@ function renderDrawer(kind) {
     const items = Cart.items;
     drawerEl.innerHTML = `<div class="drawer-head"><h2>Tu carrito</h2><button class="icon-btn" style="color:var(--text)" data-close aria-label="Cerrar">${icon('close')}</button></div>
       <div class="drawer-body">${items.length ? items.map(lineHTML).join('') : `<div class="empty-cart">${icon('cart')}<h3 style="color:var(--text)">Tu carrito está vacío</h3><p>Explora el catálogo y agrega lo que necesitas.</p><a class="btn sm" href="#/catalogo" data-close>Ver catálogo</a></div>`}</div>
-      ${items.length ? `<div class="drawer-foot"><div class="row-between"><span>Subtotal (${Cart.count()} u.)</span><b>${CLP(Cart.total())}</b></div><p class="src">IVA incluido en los precios publicados. Despacho se informa al confirmar.</p><a class="btn block" href="#/carrito" data-close>Ir a confirmar pedido ${icon('arrow', 'arrow')}</a></div>` : ''}`;
+      ${items.length ? `<div class="drawer-foot"><div class="row-between"><span>Subtotal (${Cart.count()} u.)</span><b>${CLP(Cart.total())}</b></div><p class="src">Precios netos: el IVA (19%) se suma al confirmar el pedido. Despacho se informa al confirmar.</p><a class="btn block" href="#/carrito" data-close>Ir a confirmar pedido ${icon('arrow', 'arrow')}</a></div>` : ''}`;
   } else {
     const link = (h, t) => `<a href="${h}" data-close style="display:block;padding:16px 4px;border-bottom:1px solid var(--line);font:700 22px var(--font-display);letter-spacing:-.02em">${t}</a>`;
     drawerEl.innerHTML = `<div class="drawer-head"><h2>Menú</h2><button class="icon-btn" style="color:var(--text)" data-close aria-label="Cerrar">${icon('close')}</button></div>
@@ -2464,10 +2479,10 @@ function productHTML(sku) {
   const rows = [['Código (SKU)', p.sku], ['Categoría', p.cat], p.brand && ['Marca', p.brand], ['Presentación', p.unit || 'unidad'], ['Disponibilidad', stockText(p)]].filter(Boolean);
   return `${hdr(esc(p.name), [['Catálogo', '#/catalogo'], [p.cat, `#/catalogo?g=${p.group}`]])}
   <div class="shell pad"><div class="pdp">
-    <div><div class="pgal-main" id="gal">${p.photo ? productImg(p, 720) : art(p)}${p.photo ? '' : '<span class="ref">Ilustración referencial: aún no tenemos la foto de este producto.</span>'}</div></div>
+    <div><div class="pgal-main" id="gal">${p.photo ? productImg(p, 720) : art(p)}${p.serie ? `<span class="ref">Foto de la serie ${esc(p.serie)}: el amperaje impreso puede diferir del producto.</span>` : p.photo ? '' : '<span class="ref">Ilustración referencial: aún no tenemos la foto de este producto.</span>'}</div></div>
     <div class="p-info" data-qtywrap>
       <div class="p-meta">${p.brand ? `<span class="badge" style="background:var(--surface-2);box-shadow:none">${esc(p.brand)}</span>` : ''}<span>SKU ${esc(p.sku)}</span><i class="dot"></i><a href="#/catalogo?g=${p.group}" style="color:var(--blue);font-weight:600">${esc(p.cat)}</a></div>
-      <div class="p-price">${p.ask || !p.price ? '<b>Consultar</b><span>precio según modelo</span>' : `<b>${CLP(p.price)}</b><span>por ${esc(p.unit || 'unidad')} · IVA incl.</span>`}</div>
+      <div class="p-price">${p.ask || !p.price ? '<b>Consultar</b><span>precio según modelo</span>' : `<b>${CLP(p.price)}</b><span>por ${esc(p.unit || 'unidad')} · + IVA</span>`}</div>
       <div class="stock ${st}"><i></i>${stockText(p)}</div>${p.stock > 0 ? `<div class="meter ${st === 'low' ? 'low' : ''}"><span style="--w:${Math.min(100, p.stock * 4)}%"></span></div>` : ''}
       <p class="p-desc">${esc(p.desc)}</p>
       ${p.needsModel ? `<div class="notice">${icon('warn')}<span><b>Confirma el modelo.</b> Antes de comprar, verifica que este producto sea compatible con tu instalación. Si tienes dudas, te asesoramos.</span></div>` : ''}
@@ -2499,7 +2514,7 @@ function bindProduct(root, sku) {
 const ORDER = store.get('order', { nombre: '', correo: '', telefono: '', entrega: 'retiro', comuna: '', region: '', nota: '' });
 function orderText(o) {
   const lines = Cart.items.map(i => { const p = BY_SKU.get(i.sku); return `• ${i.qty} × ${p.name} (SKU ${p.sku}) — ${CLP(p.price * i.qty)}`; });
-  return `Pedido para Cyber Chile Electric\n\n${lines.join('\n')}\n\nSubtotal: ${CLP(Cart.total())} (IVA incluido)\nEntrega: ${o.entrega === 'retiro' ? 'Retiro en Batuco' : `Despacho a ${o.comuna}${o.region ? ', ' + o.region : ''}`}\n\nNombre: ${o.nombre}\nCorreo: ${o.correo}\nTeléfono: ${o.telefono || '—'}${o.nota ? `\nNota: ${o.nota}` : ''}`;
+  return `Pedido para Cyber Chile Electric\n\n${lines.join('\n')}\n\nSubtotal: ${CLP(Cart.total())} + IVA 19%\nEntrega: ${o.entrega === 'retiro' ? 'Retiro en Batuco' : `Despacho a ${o.comuna}${o.region ? ', ' + o.region : ''}`}\n\nNombre: ${o.nombre}\nCorreo: ${o.correo}\nTeléfono: ${o.telefono || '—'}${o.nota ? `\nNota: ${o.nota}` : ''}`;
 }
 function sendButtons(text, subject) {
   const wa = waLink(text), mail = CT.correo ? `mailto:${CT.correo}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` : '';
@@ -2524,7 +2539,7 @@ function cartHTML() {
       <p class="src" id="o-err" role="alert" style="color:var(--red);margin-top:12px" hidden></p>
       <button class="btn block" type="submit" style="margin-top:20px">Preparar pedido ${icon('arrow', 'arrow')}</button></form></div>
     <aside class="card sticky"><h2>Resumen</h2><div class="sum-row"><span>Subtotal</span><span id="s-sub">${CLP(Cart.total())}</span></div><div class="sum-row"><span>Despacho</span><span>Se informa antes de pagar</span></div><div class="sum-row total"><span>Total</span><span id="s-tot">${CLP(Cart.total())}</span></div>
-      <p class="src" style="margin-top:14px">Los precios incluyen IVA. En esta etapa el pedido se coordina con la tienda; no se cobra nada en el sitio.</p><button class="btn ghost sm block" type="button" id="empty-cart" style="margin-top:14px">Vaciar carrito</button></aside></div></div>`;
+      <p class="src" style="margin-top:14px">Los precios publicados son netos: el IVA (19%) se suma al confirmar el pedido. En esta etapa el pedido se coordina con la tienda; no se cobra nada en el sitio.</p><button class="btn ghost sm block" type="button" id="empty-cart" style="margin-top:14px">Vaciar carrito</button></aside></div></div>`;
 }
 function bindCart(root) {
   const f = $('#order', root); if (!f) return () => {};
