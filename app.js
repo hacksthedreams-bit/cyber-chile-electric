@@ -1485,6 +1485,9 @@ const FOTOS = {
   '7891265004826':'https://www.easy.cl/sierra-copa-bimetal-19-mm-34-starrett-878021/p',
   '745883588428':'https://www.abt.com/Linksys-Wireless-N-Internet-Home-Monitoring-Camera-WVC80N/p/44410.html',
   '4417':'https://www.easy.cl/bomba-periferica-370w-btpm37-ce-1402786/p',
+  '3165140658263':'https://www.easy.cl/disco-de-corte-standard-for-metal-7-x-16mm-bosch-mkzpuhepjk/p',
+  '7891265566157':'https://www.easy.cl/toma-soporte-sierra-copa-a10-starrett-mksrqi74bt/p',
+  '7808304326092':'https://www.easy.cl/tubo-led-18w-luz-fria-drl-1228127/p',
   '3245064115049':'https://www.cmatic.cl/shop/411504-interruptor-diferencial-dx3-id-2p-25a-30ma-tipo-ac-411504-legrand-6196',
   '3606480587689':'https://eecol.cl/interruptores/9187-interruptor-automatico-1p-40a-c-6ka-easy-9.html',
   '4002632921162':'https://martor.com/es-ES/p/hoja-secumax-no-3550',
@@ -1503,6 +1506,12 @@ const FOTOS = {
 };
 
 const FOTOS_SERIE = {
+  '4059952588438':'disco Bosch Standard para metal 115 mm',
+  '7807354000815':'enchufe volante 2P+T negro (Rosi)',
+  '61591':'guante de nylon con palma de nitrilo',
+  '51125726801':'disco de desbaste 9″ (Dewalt)',
+  '158344':'foco solar LED con panel',
+  '3245064035774':'Legrand 1P 20 A',
   '17211477':'Legrand DX³ de 1 polo',
   '3414970687166':'Legrand DX³ de 1 polo',
   '614Z0506':'conector cónico N.º 33',
