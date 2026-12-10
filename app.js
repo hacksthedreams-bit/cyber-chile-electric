@@ -1484,6 +1484,7 @@ const FOTOS = {
   '7807355878178':'https://www.easy.cl/modulo-tomacorriente-10a-2pt-genesis-blanco-schneider-173681/p',
   '7891265004826':'https://www.easy.cl/sierra-copa-bimetal-19-mm-34-starrett-878021/p',
   '745883588428':'https://www.abt.com/Linksys-Wireless-N-Internet-Home-Monitoring-Camera-WVC80N/p/44410.html',
+  '4417':'https://www.easy.cl/bomba-periferica-370w-btpm37-ce-1402786/p',
   '3245064115049':'https://www.cmatic.cl/shop/411504-interruptor-diferencial-dx3-id-2p-25a-30ma-tipo-ac-411504-legrand-6196',
   '3606480587689':'https://eecol.cl/interruptores/9187-interruptor-automatico-1p-40a-c-6ka-easy-9.html',
   '4002632921162':'https://martor.com/es-ES/p/hoja-secumax-no-3550',
@@ -1502,6 +1503,8 @@ const FOTOS = {
 };
 
 const FOTOS_SERIE = {
+  '17211477':'Legrand DX³ de 1 polo',
+  '3414970687166':'Legrand DX³ de 1 polo',
   '614Z0506':'conector cónico N.º 33',
   '3330044':'conector cónico Lexo E-44',
   '6901800710585':'CHINT NXB-63H de 1 polo',
