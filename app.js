@@ -1488,6 +1488,7 @@ const FOTOS = {
   '3165140658263':'https://www.easy.cl/disco-de-corte-standard-for-metal-7-x-16mm-bosch-mkzpuhepjk/p',
   '7891265566157':'https://www.easy.cl/toma-soporte-sierra-copa-a10-starrett-mksrqi74bt/p',
   '7808304326092':'https://www.easy.cl/tubo-led-18w-luz-fria-drl-1228127/p',
+  '7805070026096':'https://www.easy.cl/cinta-electrica-19-mm-x-183-m-temflex-165-negro-1202700/p',
   '3245064115049':'https://www.cmatic.cl/shop/411504-interruptor-diferencial-dx3-id-2p-25a-30ma-tipo-ac-411504-legrand-6196',
   '3606480587689':'https://eecol.cl/interruptores/9187-interruptor-automatico-1p-40a-c-6ka-easy-9.html',
   '4002632921162':'https://martor.com/es-ES/p/hoja-secumax-no-3550',
@@ -1506,6 +1507,16 @@ const FOTOS = {
 };
 
 const FOTOS_SERIE = {
+  '2901':'silicona neutra universal blanca (Ceys)',
+  '25877':'guante de cabritilla',
+  '608624':'tablero de empotrar de 4 módulos',
+  '133220 SOLAR':'luminaria solar LED con panel',
+  '6951455212118':'luminaria solar LED con panel',
+  '210235XQGG3263000005':'cámara análoga bala 5 MP',
+  'EN12413':'disco de corte 9″ Atlas',
+  '4014855210923':'disco de corte metal 9″',
+  'CODIGO3TAP01':'tapa ciega plástica',
+  'SIRENA ALARMA':'sirena de alarma comunitaria',
   '4059952588438':'disco Bosch Standard para metal 115 mm',
   '7807354000815':'enchufe volante 2P+T negro (Rosi)',
   '61591':'guante de nylon con palma de nitrilo',
