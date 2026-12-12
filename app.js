@@ -1507,6 +1507,12 @@ const FOTOS = {
 };
 
 const FOTOS_SERIE = {
+  '285706':'tablero de empotrar de 6 módulos (Sassin)',
+  '3165140968850':'disco de corte 4½″ (DeWalt)',
+  '51125726788':'disco de desbaste 7″ (DeWalt)',
+  '7506181316471':'placa Matix de 2 módulos blanca',
+  'ROLLO DE FILM':'film stretch transparente',
+  'V102626':'disco de desbaste 4½″ (Atlas)',
   '2901':'silicona neutra universal blanca (Ceys)',
   '25877':'guante de cabritilla',
   '608624':'tablero de empotrar de 4 módulos',
