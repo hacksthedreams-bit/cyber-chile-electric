@@ -1546,21 +1546,112 @@ const FOTOS_SERIE = {
 };
 
 const COPY_PRODUCTO = {
-  '3245064115049':'Diferencial Legrand DX³-ID de dos polos, 25 A, 30 mA y tipo AC según el código consultado. Verifica que corresponda al diseño de tu tablero antes de elegirlo.',
-  '3606480587689':'Completa tu tablero con un automático Easy9 de un polo, 40 A y curva C. Revisa la capacidad de corte que exige tu proyecto y confirma el marcado de la unidad.',
-  '4002632921162':'Renueva el cabezal de tu herramienta MARTOR compatible. Contrasta la referencia 3550 y la presentación disponible antes de pedirlo.',
-  '4002632972133':'Abre cajas y corta film con una hoja protegida. El SECUMAX 150 integra corte y raspado en una herramienta compacta para uso de taller.',
-  '7506181316136':'Dale un acabado limpio a un punto Màtix de un módulo. La placa blanca va sobre el soporte compatible de la serie.',
-  '7807371007941':'Organiza las protecciones en un gabinete de empotrar con tapa blanca. Revisa que sus ocho polos y la profundidad disponible se ajusten a tu tablero.',
-  '7807371008054':'Ordena la distribución del tablero con una barra Lexo tetrapolar de siete polos y 125 A. Confirma medidas y configuración con tu instalador.',
-  '7807371009709':'Bolsa de 50 conectores Lexo E-44 para preparar uniones de conductores. Comprueba en la ficha los calibres admitidos para tu trabajo.',
-  '7807371009723':'Bolsa de 100 conectores Lexo E-44 para abastecer varios puntos de conexión. El cono amarillo permite reconocer la referencia, pero la compatibilidad se confirma por ficha.',
-  '7891265005069':'Abre un paso de 54 mm con una sierra copa Starrett Fast Cut. Confirma el mandril y el material que vas a perforar antes de elegir.',
-  '8011564062207':'Organiza dos niveles de protecciones en un gabinete Gewiss de 24 módulos. La puerta transparente facilita una inspección visual del tablero.',
-  '6901800710608':'Automático CHINT de un polo, 16 A y curva C para tableros que requieran esa referencia. Contrasta la capacidad de corte, el calibre y el diseño del circuito.',
-  '6976391034020':'Explora una opción IMOU para supervisar accesos exteriores por Wi-Fi. Confirma modelo, alcance de señal y opciones de grabación antes de definir el sistema.',
-  '210235XQGG3263000005':'Cámara analógica UNV para un sistema con grabador compatible. Compara el ángulo que necesitas con el lente de 2,8 mm indicado en el inventario y verifica el modelo exacto.',
+ "158344": "Luz solar para patios y accesos sin tirar cables a la red: el panel va aparte, donde reciba más sol, y la luz se maneja con control remoto.",
+ "FACEPLATE120": "Placa de red de un puerto para dejar el punto de internet ordenado en la pared.",
+ "7506181316136": "Placa blanca Màtix para un módulo: la terminación limpia para enchufes o interruptores de la misma línea.",
+ "7506181316471": "Placa blanca Màtix para dos módulos: combina interruptor y enchufe de la misma línea en un solo punto.",
+ "7807371008054": "Barra Lexo tetrapolar de 7 polos y 125 A para repartir la alimentación dentro del tablero de forma ordenada.",
+ "6976391034020": "Cámara IMOU Wi-Fi para exterior, móvil y con imagen a color: pensada para vigilar patios, portones y entradas.",
+ "4002632972133": "Cuchillo MARTOR con hoja protegida: abre cajas y corta film cuidando tus manos y lo que viene dentro.",
+ "7804625188159": "Cable flexible Madeco azul de 2,5 mm², fácil de pasar por ductos y cajas.",
+ "2043293400": "Cable flexible EVA Flex Green blanco de 2,5 mm² para instalaciones y reparaciones.",
+ "7808773602888": "Cable flexible Madeco verde de 2,5 mm², el color habitual para la tierra de protección.",
+ "8431044300443": "Caja estanca de 108 × 108 × 64 mm para proteger uniones en patios, bodegas o zonas con polvo y humedad.",
+ "43BG": "Catalizador Renner para preparar esmalte epóxico. Úsalo con el sistema y la proporción que indica la ficha.",
+ "7805070026096": "Cinta aislante 3M Temflex 165 de 19 mm × 18,3 m: la de siempre para aislar, amarrar e identificar cables.",
+ "3330044": "Conector cónico amarillo para unir conductores a rosca, sin soldar. Se vende por unidad.",
+ "7807371009723": "Bolsa de 100 conectores cónicos Lexo E-44: stock para varias obras sin quedarte corto.",
+ "614Z0506": "Bolsa de 100 conectores cónicos naranjos N.º 33 para uniones rápidas y ordenadas.",
+ "7807371009709": "Bolsa de 50 conectores cónicos Lexo E-44: la cantidad justa para una remodelación.",
+ "CRAFTSMAN": "Cortadora de césped Craftsman de 36 V sin cable: corta el pasto sin extensiones ni bencina.",
+ "CODO50": "Curva de PVC de 50 mm para cambiar de dirección una canalización sin forzar los cables.",
+ "745883588428": "Cámara IP inalámbrica Cisco WVC80N. Es un modelo antiguo: confirma con la tienda que sirva para tu equipo y celular.",
+ "4059952588438": "Disco Bosch Standard para cortes en metal con esmeril angular. Revisa que el diámetro coincida con tu herramienta.",
+ "3165140968850": "Disco Bosch X521 de 4½″ y grano 40 para trabajo en metal con esmeril angular.",
+ "EN12413": "Disco Aquiles de 9″ para cortes en metal con esmeril grande.",
+ "4014855210923": "Disco de corte Kronenflex de 9″ para piezas grandes con esmeril de la misma medida.",
+ "3165140658263": "Disco Bosch Standard de 7″ para cortar metal con esmeril angular.",
+ "V102626": "Disco de desbaste Skilful de 4½″ para rebajar soldaduras y rebabas.",
+ "51125726801": "Disco de desbaste de 9″ para rebajar metal en trabajos pesados.",
+ "51125726788": "Disco de desbaste 3M de 7″ para soldaduras y terminaciones en metal.",
+ "2507BY": "Disolvente Renner para sistemas epóxicos. Usa la referencia que pide la ficha de tu esmalte.",
+ "PA500A": "Equipo de elevación con cable Alpina PA500A para subir carga en el taller sin esfuerzo. Confirma la capacidad antes de usarlo.",
+ "2507BN": "Disolvente Renner para sistemas epóxicos. Usa la referencia que pide la ficha de tu esmalte.",
+ "4417": "Electrobomba periférica de 370 W a 220 V para mover agua en casa o taller.",
+ "8012199665399": "Enchufe BTicino Màtix de 10 A: reemplaza o suma puntos de corriente con la línea Màtix.",
+ "8012199665443": "Enchufe BTicino Màtix AM5113 de 10 A, el módulo económico para completar tus puntos.",
+ "7807354000815": "Enchufe hembra volante 2P+T de 10/16 A para armar o reparar extensiones.",
+ "ENCHUFES INDUSTRIAL": "Enchufes industriales hembra para conexiones de trabajo exigentes. Consulta la cantidad por pack.",
+ "3020BG": "Esmalte epóxico Renner Epomar HB rojo: acabado resistente para pisos, estructuras y maquinaria.",
+ "6918BG": "Esmalte epóxico Renner Epomar HB verde: protege y marca zonas de trabajo con un acabado resistente.",
+ "8424902348183": "Pack de 2 flexibles Mateu de 30 cm, 3/8″ × 3/8″, para conectar llaves y artefactos.",
+ "61591": "Guantes de nitrilo talla 9/L para buen agarre y manos protegidas en el trabajo diario.",
+ "25877": "Guantes de cabritilla talla 9/L: flexibles y resistentes para manipular materiales.",
+ "4002632921162": "Repuesto industrial MARTOR SECUMAX 3550 para seguir cortando con seguridad.",
+ "8431044300498": "Calota IDE blanca de sobreponer para 2 a 4 módulos: ideal cuando no quieres picar el muro.",
+ "8431044300481": "Cofret IDE para 2 módulos, IP20: un mini tablero para interiores.",
+ "6901800710608": "Automático CHINT de 1 polo, 16 A curva C, muy usado en circuitos de enchufes. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "3245064092548": "Automático Legrand DX³ de 3 polos y 16 A para circuitos trifásicos. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "3606480587689": "Automático Schneider Easy9 de 1 polo, 40 A curva C. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "3245064035774": "Automático Legrand TX³ de 1 polo y 20 A. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "3245064076746": "Automático de 1 polo y 40 A para tablero. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "3245060068646": "Automático Legrand C40 para tablero. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "3414970687166": "Automático Legrand DX³ de 1 polo y 20 A. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "17211477": "Automático Legrand DX³ de 1 polo y 25 A. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "3245064076722": "Automático Legrand DX³ C25. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "6901800711049": "Automático CHINT de 2 polos y 50 A: corta fase y neutro a la vez. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "6901800711018": "Automático CHINT de 2 polos y 25 A: corta fase y neutro a la vez. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "6901800711025": "Automático CHINT de 2 polos y 32 A: corta fase y neutro a la vez. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "6901800711056": "Automático CHINT de 2 polos y 63 A, habitual como general de tablero. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "6901800711032": "Automático CHINT de 2 polos y 40 A: corta fase y neutro a la vez. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "6901800710585": "Automático CHINT de 1 polo y 6 A para circuitos de poca carga. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "6901800710592": "Automático CHINT de 1 polo y 10 A, habitual en alumbrado. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito.",
+ "3245064115049": "Diferencial Legrand DX³-ID de 2 polos, 25 A, 30 mA tipo AC: ayuda a proteger a las personas ante fugas de corriente.",
+ "4014855202164": "Disco flap Klingspor de 115 mm y grano 40: desbasta y deja la superficie más pareja.",
+ "133220 SOLAR": "Luminaria solar tipo alumbrado público con control remoto, para pasajes, parcelas y estacionamientos.",
+ "7807332028459": "Luminaria Apolo II blanca LED de 36 W y luz cálida (3000 K) para interiores.",
+ "6951455212118": "Luminaria solar LED para exterior con protección IP65 contra polvo y chorros de agua.",
+ "FERR00352": "Malla autoadhesiva URO para reforzar juntas de volcanita antes de pintar y evitar fisuras.",
+ "7506181300593": "Módulo interruptor BTicino Màtix de 16 A para encender luces con la línea Màtix.",
+ "7807355878178": "Tomacorriente Schneider Génesis de 10 A con tierra (2P+T).",
+ "10307180162A15577801": "Repetidor Wi-Fi 6 para llevar la señal a las piezas o rincones donde no llega.",
+ "85277": "Rollo de cable eléctrico flexible. Consulta sección y largo antes de comprar.",
+ "7808773602833": "Rollo de cable flexible Madeco verde de 1,5 mm².",
+ "ROLLO DE FILM": "Film para embalar y proteger muebles, herramientas y materiales del polvo.",
+ "7891265566157": "Soporte Starrett A10 con broca piloto para sierras copa de 32 a 210 mm.",
+ "49659551440": "Soporte Starrett A4 con broca piloto para sierras copa de 14 a 30 mm.",
+ "7891265005069": "Sierra copa Starrett de 54 mm para pasadas de ductos y cerraduras.",
+ "7891265005120": "Sierra copa Starrett de 25 mm para pasar cables y cañerías.",
+ "7891265004826": "Sierra copa Starrett con cobalto de 19 mm para perforaciones pequeñas y exigentes.",
+ "4213": "Salida de caja para conduit de PVC, 50 × 50 mm.",
+ "2211": "Salida de caja para conduit de PVC, 32 × 32 mm.",
+ "969377": "Separadores plásticos modulares para mantener las cañerías ordenadas y a la misma distancia.",
+ "574": "Shampoo para autos JJ de 500 ml: lava y saca la suciedad del día a día.",
+ "741": "Silicona en crema JJ de 500 ml para dar brillo y proteger plásticos y gomas.",
+ "290": "Silicona neutra negra Seal Bond para sellar juntas y pasadas, sin el olor a vinagre de la acética.",
+ "2901": "Silicona neutra blanca Seal Bond para sellar ventanas, artefactos y pasadas de cable.",
+ "SIRENA ALARMA": "Sirena comunitaria con control remoto y batería de respaldo: un botón para avisar a tus vecinos.",
+ "452": "Soporte BTicino Màtix: la base donde se montan interruptores y enchufes antes de poner la placa.",
+ "JACK180": "Conector Keystone UTP Cat 6 para armar puntos de red ordenados.",
+ "882658298851": "Switch Cisco de 8 puertos para conectar computadores, cámaras y equipos por cable.",
+ "7807371007941": "Tablero de empotrar Lexo para 8 polos: deja las protecciones ordenadas y a ras del muro.",
+ "608624": "Tablero de empotrar Ekoline de 4 módulos con puerta transparente.",
+ "285707": "Tablero de empotrar Ekoline de 16 módulos: espacio para una casa completa.",
+ "285706": "Tablero de empotrar Ekoline de 6 módulos con puerta transparente.",
+ "7807354001539": "Tablero de sobreponer MEC de 10 módulos: se instala sin picar el muro.",
+ "8011564062207": "Tablero Gewiss de sobreponer para 24 módulos, para instalaciones con varios circuitos.",
+ "285709": "Tablero de sobreponer de 8 módulos con puerta transparente.",
+ "CODIGO3TAP01": "Tapa ciega para cerrar el módulo que no usas y que la placa quede prolija.",
+ "6938818301191": "Teléfono IP Yealink de escritorio. El fabricante ya no le da soporte: confirma que sirva con tu central.",
+ "E6012JINH": "Bolsa de 100 terminales verdes E6012 para dejar las puntas de cable firmes en bornes.",
+ "7808304326092": "Tubo LED de 18 W para cambiar el fluorescente por luz de menor consumo. Revisa la conexión antes de instalar.",
+ "210235XQGG3263000005": "Cámara UNV de 5 MP con lente de 2,8 mm para ver zonas amplias. Funciona con grabador compatible y 12 V.",
+ "6977362513797": "Switch PoE Wi-Tek: entrega datos y energía a cámaras IP por el mismo cable de red.",
+ "3245064078054": "Automático Legrand DX³ de 2 polos y 50 A. Antes de comprar, confirma que el calibre y la capacidad de corte correspondan a tu circuito."
 };
+
+Object.entries({ '3245064076746': '3245064035774', '3245060068646': '3245064035774', '285707': '285706', '49659551440': '7891265566157' })
+  .forEach(([sku, de]) => { if (!FOTOS[sku] && !FOTOS_SERIE[sku] && (FOTOS[de] || FOTOS_SERIE[de])) FOTOS_SERIE[sku] = de; });
 
 ;
 const MARCO_CHILE = {
@@ -1690,7 +1781,9 @@ const MARCO_CHILE = {
 };
 
 ;
-const OFERTA = { activa: true, porciento: 5, horas: 48 };
+const OFERTA = { activa: true, porciento: 5, horas: 48, minimo: 30000, tope: 15000 };
+
+const INSTALACION = [[1, 35000], [2, 60000], [4, 110000], [8, 200000]];
 
 const PACKS = [
   { id: 'exterior', nombre: 'Exterior con buena señal', texto: 'Cámara Wi-Fi móvil para el patio o la entrada, con repetidor para que la señal llegue.', items: [['6976391034020', 1], ['10307180162A15577801', 1]] },
@@ -1880,6 +1973,7 @@ const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
 const CLP = n => '$' + Math.round(n).toLocaleString('es-CL');
 const IVA = n => Math.round(n * 0.19), CON_IVA = n => n + IVA(n);
 const unURI = s => { try { return decodeURIComponent(s); } catch { return s; } };
+const porUnidad = u => /por confirmar/.test(u || '') ? '' : ` · por ${esc(u || 'unidad')}`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CT = Object.assign({ whatsapp: '', telefono: '', correo: '', direccion: '', horario: '', rut: '' }, window.CONTACTO || {});
 const asset = p => (window.CC_ASSETS && window.CC_ASSETS[p]) || 'assets/' + p;
@@ -2090,7 +2184,7 @@ function flyToCart(from) {
 function card(p, i = 0) {
   const st = stockState(p);
   const media = p.photo ? productImg(p, 360) : art(p);
-  const price = p.ask || !p.price ? '<span class="price">Consultar<small>Precio según modelo</small></span>' : `<span class="price">${CLP(p.price)}<small>+ IVA · por ${esc(p.unit || 'unidad')}</small></span>`;
+  const price = p.ask || !p.price ? '<span class="price">Consultar<small>Precio según modelo</small></span>' : `<span class="price">${CLP(p.price)}<small>+ IVA${porUnidad(p.unit)}</small></span>`;
   return `<article class="pc rv" style="--i:${Math.min(i % 8, 7)}" data-sku="${esc(p.sku)}">
     <div class="pc-media">${media}
       ${favBtn(p)}
@@ -2274,12 +2368,12 @@ const offer = (() => {
   if (!end) { end = Date.now() + OFERTA.horas * 3600000; store.set('oferta', end); }
   return { end, on: () => Date.now() < end };
 })();
-const discount = () => offer.on() ? Math.round(Cart.total() * OFERTA.porciento / 100) : 0;
+const discount = () => offer.on() && Cart.total() >= OFERTA.minimo ? Math.min(OFERTA.tope, Math.round(Cart.total() * OFERTA.porciento / 100)) : 0;
 const neto = () => Cart.total() - discount();
 const offerUntil = () => new Date(offer.end).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const cdParts = () => { const s = Math.max(0, Math.floor((offer.end - Date.now()) / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')); };
 const countdownHTML = () => `<span class="cd" data-cd role="timer" aria-label="Tiempo restante de la oferta">${cdParts().map((v, i) => `<span><b>${v}</b><small>${['horas', 'min', 'seg'][i]}</small></span>`).join('')}</span>`;
-const offerTerms = () => `Solo para tu primera compra, sobre el valor neto de los productos. Vence el ${offerUntil()}. La tienda lo confirma antes del pago; no se cobra nada en este sitio.`;
+const offerTerms = () => `Solo para tu primera compra, desde ${CLP(OFERTA.minimo)} netos en productos, con un descuento máximo de ${CLP(OFERTA.tope)}. No incluye instalación ni despacho. Vence el ${offerUntil()}. La tienda lo confirma antes del pago; no se cobra nada en este sitio.`;
 
 function offerBannerHTML() {
   if (!offer.on()) return '';
@@ -2293,7 +2387,7 @@ function offerModal() {
   store.set('ofertaVista', true);
   const d = document.createElement('dialog'); d.className = 'offer-modal'; d.setAttribute('aria-labelledby', 'om-t');
   d.innerHTML = `<button type="button" class="om-x" data-om-close aria-label="Cerrar">${icon('close')}</button><div class="om-pct" aria-hidden="true">-${OFERTA.porciento}<i>%</i></div>
-    <h2 id="om-t">Tu primera compra con descuento</h2><p>Se aplica solo en tu carrito mientras corre el tiempo.</p>${countdownHTML()}
+    <h2 id="om-t">Tu primera compra con descuento</h2><p>En compras desde ${CLP(OFERTA.minimo)} netos. Se aplica solo en tu carrito.</p>${countdownHTML()}
     <a class="btn amber block" href="#/catalogo" data-om-close>Ver productos ${icon('arrow', 'arrow')}</a><p class="om-terms">${offerTerms()}</p>`;
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-om-close]')) d.close(); });
   d.addEventListener('close', () => d.remove());
@@ -2359,7 +2453,11 @@ if (offer.on()) {
   setTimeout(offerModal, 4500);
 }
 
-const offerNoteHTML = () => offer.on() ? `<p class="offer-note" data-offer>${icon('clock')}<span>Tu ${OFERTA.porciento}% de primera compra vence en <b data-cdt>${cdParts().join(':')}</b></span></p>` : '';
+const offerNoteHTML = () => {
+  if (!offer.on()) return '';
+  const falta = OFERTA.minimo - Cart.total(), pct = Math.min(100, Math.round(Cart.total() / OFERTA.minimo * 100));
+  return `<div class="offer-note" data-offer>${icon('clock')}<div><span>${falta > 0 ? `Te faltan <b>${CLP(falta)}</b> netos para tu ${OFERTA.porciento}%` : `Tu ${OFERTA.porciento}% de primera compra está activado`} · vence en <b data-cdt>${cdParts().join(':')}</b></span><i class="offer-bar"><i style="width:${pct}%"></i></i></div></div>`;
+};
 
 const Favs = {
   list: (() => { const raw = store.get('favs', []); return Array.isArray(raw) ? raw.filter(s => BY_SKU.has(s)) : []; })(),
@@ -2403,6 +2501,13 @@ document.addEventListener('click', e => {
   if (!e.target.closest('[data-share-cart]')) return;
   copyText(cartLink()).then(ok => toast(ok ? 'Enlace copiado: envíalo por donde quieras' : 'No se pudo copiar'));
 });
+
+const installFor = n => { const t = INSTALACION.find(([c]) => n <= c); return t ? t[1] : null; };
+function installHTML() {
+  return `<div class="card install"><h2>Valores de instalación</h2><p class="src">Mano de obra referencial. Las cámaras, el grabador, el disco y el cable se cobran aparte.</p>
+    <ul>${INSTALACION.map(([n, v]) => `<li><span>${n === 1 ? '1 cámara' : `Hasta ${n} cámaras`}</span><b>desde ${CLP(v)}<small>+ IVA · ${CLP(CON_IVA(v))} con IVA</small></b></li>`).join('')}</ul>
+    <p class="src">Más de ${INSTALACION[INSTALACION.length - 1][0]} cámaras se cotiza en terreno. El valor final depende de alturas, distancias y canalización.</p></div>`;
+}
 
 ;
 const GROUP_ORDER = ['seguridad', 'protecciones', 'tableros', 'placas', 'cables', 'conexiones', 'luces', 'herramientas', 'redes', 'taller'];
@@ -2514,6 +2619,7 @@ function planResult() {
     `<li>${icon('check')}<span><b>Disco de ${tb} TB o más</b> para guardar grabaciones</span></li>`,
     `<li>${icon('check')}<span><b>${night === 'ir' ? 'Visión nocturna infrarroja' : 'Visión nocturna a color'}</b> ${night === 'ir' ? 'para ver en total oscuridad' : 'con luz de apoyo en los accesos'}</span></li>`,
     `<li>${icon('check')}<span>Unos <b>${cable} m de cable de red</b>, canalización y accesorios de montaje</span></li>`,
+    ...(installFor(zones) ? [`<li>${icon('check')}<span><b>Instalación desde ${CLP(installFor(zones))} + IVA</b> (mano de obra, referencial)</span></li>`] : []),
   ].map((l, i) => l.replace('<li>', `<li style="--n:${i}">`)).join('');
   return { li, text: `Plan de cámaras (referencial)\nEspacio: ${space}\nZonas a vigilar: ${zones}\nCámaras: ${ext} exterior(es) + ${int} interior(es)\nGrabador: ${ch} canales\nAlmacenamiento: ${tb} TB o más\nVisión nocturna: ${night === 'ir' ? 'infrarroja' : 'a color'}\nCable estimado: ${cable} m` };
 }
@@ -2685,7 +2791,7 @@ function productHTML(sku) {
     <div><div class="pgal-main" id="gal">${p.photo ? productImg(p, 720) : art(p)}${p.serie ? `<span class="ref">Foto referencial (${esc(p.serie)}): la marca, medida o color pueden diferir del producto.</span>` : p.photo ? '' : '<span class="ref">Ilustración referencial: aún no tenemos la foto de este producto.</span>'}</div></div>
     <div class="p-info" data-qtywrap>
       <div class="p-meta">${p.brand ? `<span class="badge" style="background:var(--surface-2);box-shadow:none">${esc(p.brand)}</span>` : ''}<span>SKU ${esc(p.sku)}</span><i class="dot"></i><a href="#/catalogo?g=${p.group}" style="color:var(--blue);font-weight:600">${esc(p.cat)}</a></div>
-      <div class="p-price">${p.ask || !p.price ? '<b>Consultar</b><span>precio según modelo</span>' : `<b>${CLP(p.price)}</b><span>+ IVA · por ${esc(p.unit || 'unidad')}</span><span class="con-iva">${CLP(CON_IVA(p.price))} con IVA</span>`}</div>
+      <div class="p-price">${p.ask || !p.price ? '<b>Consultar</b><span>precio según modelo</span>' : `<b>${CLP(p.price)}</b><span>+ IVA${porUnidad(p.unit)}</span><span class="con-iva">${CLP(CON_IVA(p.price))} con IVA</span>`}</div>
       <div class="stock ${st}"><i></i>${stockText(p)}</div>${p.stock > 0 ? `<div class="meter ${st === 'low' ? 'low' : ''}"><span style="--w:${Math.min(100, p.stock * 4)}%"></span></div>` : ''}
       <p class="p-desc">${esc(p.desc)}</p>
       ${p.needsModel ? `<div class="notice">${icon('warn')}<span><b>Confirma el modelo.</b> Antes de comprar, verifica que este producto sea compatible con tu instalación. Si tienes dudas, te asesoramos.</span></div>` : ''}
@@ -2768,13 +2874,13 @@ function cartHTML() {
       <div class="field full"><label for="o-no">Nota <small>(opcional)</small></label><textarea class="input" id="o-no" name="nota">${esc(o.nota)}</textarea></div></div>
       <p class="src" id="o-err" role="alert" style="color:var(--red);margin-top:12px" hidden></p>
       <button class="btn block" type="submit" style="margin-top:20px">Preparar pedido ${icon('arrow', 'arrow')}</button></form></div>
-    <aside class="card sticky"><h2>Resumen</h2><div id="sumbox">${sumRows()}</div>${offerNoteHTML()}
+    <aside class="card sticky"><h2>Resumen</h2><div id="sumbox">${sumRows()}${offerNoteHTML()}</div>
       <button class="btn ghost sm block" type="button" data-print style="margin-top:14px">${icon('download')} Imprimir o guardar PDF</button>
       <button class="btn ghost sm block" type="button" data-share-cart style="margin-top:10px">${icon('copy')} Copiar enlace de este carrito</button><p class="src" style="margin-top:14px">En esta etapa el pedido se coordina con la tienda; no se cobra nada en el sitio.</p><button class="btn ghost sm block" type="button" id="empty-cart" style="margin-top:14px">Vaciar carrito</button></aside></div></div>`;
 }
 function bindCart(root) {
   const f = $('#order', root); if (!f) return () => {};
-  const refresh = () => { if (!Cart.items.length) { render(); return; } $('#clines', root).innerHTML = Cart.items.map(lineHTML).join(''); $('#sumbox', root).innerHTML = sumRows(); };
+  const refresh = () => { if (!Cart.items.length) { render(); return; } $('#clines', root).innerHTML = Cart.items.map(lineHTML).join(''); $('#sumbox', root).innerHTML = sumRows() + offerNoteHTML(); };
   Cart.subs.add(refresh);
   $('[data-print]', root).addEventListener('click', printQuote);
   $('#empty-cart', root).addEventListener('click', () => { Cart.clear(); });
@@ -2795,8 +2901,8 @@ function quoteHTML(q) {
   const plan = q.get('plan') ? store.get('plan', '') : '';
   const pre = p ? `Hola, quiero consultar por: ${p.name} (SKU ${p.sku}).` : plan ? `${plan}\n\nQuiero que me ayuden a ajustar este plan a mi espacio.` : '';
   return `${hdr('Pide tu <span class="grad-text">asesoría</span>', [['Asesoría']], 'Cuéntanos qué necesitas y te respondemos con una propuesta clara.')}
-  <div class="shell pad"><div class="contact-grid"><div class="card"><h2>Qué conviene contarnos</h2>
-    ${[['Dónde es', 'Comuna y tipo de recinto: casa, local o bodega.'], ['Qué quieres ver o hacer', 'Accesos, patio, caja, bodega… o el trabajo eléctrico que necesitas.'], ['Qué ya tienes', 'Equipos, grabador o cableado existentes.']].map(([t, d]) => `<div class="cfact">${icon('check')}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
+  <div class="shell pad"><div class="contact-grid"><div style="display:grid;gap:22px;align-content:start">${installHTML()}<div class="card"><h2>Qué conviene contarnos</h2>
+    ${[['Dónde es', 'Comuna y tipo de recinto: casa, local o bodega.'], ['Qué quieres ver o hacer', 'Accesos, patio, caja, bodega… o el trabajo eléctrico que necesitas.'], ['Qué ya tienes', 'Equipos, grabador o cableado existentes.']].map(([t, d]) => `<div class="cfact">${icon('check')}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></div>
     <form class="card" id="quote" novalidate><div class="form-grid">
       <div class="field"><label for="q-n">Nombre</label><input class="input" id="q-n" name="nombre" autocomplete="name" required></div>
       <div class="field"><label for="q-c">Correo</label><input class="input" id="q-c" name="correo" type="email" autocomplete="email" required></div>
