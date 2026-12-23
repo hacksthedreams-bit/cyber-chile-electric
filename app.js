@@ -2402,7 +2402,7 @@ const packFree = k => k.items.every(([sku, q]) => canBuy(BY_SKU.get(sku)) && Car
 function packsHTML() {
   const list = PACKS.filter(k => k.items.every(([sku]) => BY_SKU.has(sku) && canBuy(BY_SKU.get(sku))));
   if (!list.length) return '';
-  return `<section class="section" id="packs"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Packs</span><h2>Protege tu casa o negocio</h2><p class="lead">Llévate el equipo o pídelo instalado por nosotros, listo para ver desde el celular.</p></div>
+  return `<section class="section" id="packs"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Packs</span><h2>Combos listos para vigilar</h2><p class="lead">Productos que hay en tienda. Llévalos solos o pídelos instalados.</p></div>
     <div class="cards3">${list.map((k, i) => `<article class="pack rv" style="--i:${i}">
       <div class="pack-ph">${k.items.map(([sku, q]) => { const p = BY_SKU.get(sku); return `<a href="#/producto/${encodeURIComponent(sku)}" aria-label="${esc(p.name)}">${p.photo ? productImg(p, 720) : art(p)}${q > 1 ? `<em>×${q}</em>` : ''}</a>`; }).join('')}</div>
       <h3>${esc(k.nombre)}</h3><p>${esc(k.texto)}</p>
@@ -2509,15 +2509,11 @@ document.addEventListener('click', e => {
 
 const installFor = n => { const t = INSTALACION.find(([c]) => n <= c); return t ? t[1] : null; };
 function installHTML() {
-  return `<div class="card install"><h2>Valores de instalación</h2><p class="src">Mano de obra referencial. Las cámaras, el grabador, el disco y el cable se cobran aparte.</p>
+  return `<div class="card install"><span class="eyebrow">Instalación profesional</span><h2>Seguridad para ti y tu familia</h2><p class="src">Si quieres que instalemos tus cámaras, estos son los valores. Mano de obra referencial. Las cámaras, el grabador, el disco y el cable se cobran aparte.</p>
     <ul class="incl">${INCLUYE.map(t => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>
     <ul>${INSTALACION.map(([n, v]) => `<li><span>${n === 1 ? '1 cámara' : `Hasta ${n} cámaras`}</span><b>desde ${CLP(v)}<small>+ IVA · ${CLP(CON_IVA(v))} con IVA</small></b></li>`).join('')}</ul>
     <p class="src">Más de ${INSTALACION[INSTALACION.length - 1][0]} cámaras se cotiza en terreno. El valor final depende de alturas, distancias y canalización.</p></div>`;
 }
-
-const proHTML = () => `<section class="section" style="padding-bottom:0"><div class="shell"><div class="pro rv"><div><span class="eyebrow">Instalación profesional</span><h2>Tú descansas, la cámara vigila</h2><p>Instalar bien es lo que hace que una cámara sirva el día que la necesitas.</p>
-  <a class="btn amber" href="#/cotizar">Cotizar mi instalación ${icon('arrow', 'arrow')}</a><p class="pro-from">Desde ${CLP(INSTALACION[0][1])} + IVA por cámara instalada</p></div>
-  <ul>${INCLUYE.map(t => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul></div></div></section>`;
 
 ;
 const GROUP_ORDER = ['seguridad', 'protecciones', 'tableros', 'placas', 'cables', 'conexiones', 'luces', 'herramientas', 'redes', 'taller'];
@@ -2534,7 +2530,7 @@ const GROUP_BLURB = {
   taller: 'Selladores, pinturas y consumibles para el taller.',
 };
 const TOPICS = {
-  seguridad: { eyebrow: 'Cámaras e instalación en Batuco', h: 'Cuida a tu familia,<em>estés donde estés.</em>', lead: 'Cámaras con instalación profesional para tu casa o negocio. Mira lo que pasa desde tu celular.', cta: 'Ver cámaras e instalación', href: '#/seguridad', cta2: ['Armar mi plan', '#planificador'], media: 0 },
+  seguridad: { eyebrow: 'Cámaras e instalación en Batuco', h: 'Mantén tu espacio<em>a la vista.</em>', lead: 'Elige qué zonas quieres vigilar. Te ayudamos a definir las cámaras y la instalación para tu casa o negocio.', cta: 'Ver cámaras e instalación', href: '#/seguridad', cta2: ['Armar mi plan', '#planificador'], media: 0 },
   ferreteria: { eyebrow: 'Ferretería eléctrica en Batuco', h: 'Todo para tu<em>instalación eléctrica.</em>', lead: 'Protecciones, cables, placas y herramientas con precio y stock a la vista. Encuentra la referencia exacta y retira en Batuco o pide despacho.', cta: 'Explorar ferretería eléctrica', href: '#/catalogo', cta2: ['Buscar un producto', '#buscar'], media: 1 },
 };
 
@@ -2697,9 +2693,8 @@ function faqHTML(n = 99) {
 
 function seguridadHTML() {
   const cams = PRODS.filter(p => p.group === 'seguridad' || /camara|sirena/.test(plain(p.name))).filter((p, i, a) => a.indexOf(p) === i).slice(0, 8);
-  return `<section class="page-hero"><div class="shell"><nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><i>/</i><span>Cámaras e instalación</span></nav><h1>Seguridad para ti<br><span class="grad-text">y tu familia.</span></h1><p class="lead" style="color:var(--on-dark-muted)">Instalación profesional de cámaras en Batuco. Te proponemos el equipo, lo montamos y te enseñamos a usarlo.</p></div></section>
+  return `<section class="page-hero"><div class="shell"><nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><i>/</i><span>Cámaras e instalación</span></nav><h1>Cámaras e instalación<br><span class="grad-text">en Batuco.</span></h1><p class="lead" style="color:var(--on-dark-muted)">Define qué quieres vigilar y te proponemos el equipo y el montaje.</p></div></section>
   <section class="section" style="padding-bottom:20px"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Para cada espacio</span><h2>¿Dónde vas a instalar?</h2></div><div class="cards3">${ESPACIOS.map((e, i) => `<div class="info-card rv" style="--i:${i}"><span class="ci">${icon(e.icon === 'house' ? 'home' : e.icon === 'shop' ? 'shop' : 'box')}</span><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p></div>`).join('')}</div></div></section>
-  ${proHTML()}
   ${packsHTML()}
   ${plannerHTML()}
   <section class="section"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Antes de elegir</span><h2>Tres cosas que conviene revisar</h2></div><div class="cards3">${FICHAS_SEGURIDAD.map(([t, d], i) => `<div class="info-card rv" style="--i:${i}"><span class="ci">${icon(['net', 'night', 'eye'][i])}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div></div></section>
