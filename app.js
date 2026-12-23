@@ -184,7 +184,7 @@ const CATALOGO = [
     "price": 1990,
     "stock": 18,
     "unit": "rollo",
-    "description": "Cinta para aislar, agrupar o identificar conductores. El inventario indica 19 mm × 18,3 m. La presentación chilena consultada indica 18 m, por lo que conviene confirmar el rótulo.",
+    "description": "Cinta para aislar, agrupar o identificar conductores. Medida: 19 mm × 18,3 m.",
     "family": "tape",
     "source": [
       "Ficha 3M · familia Temflex 165",
@@ -906,7 +906,7 @@ const CATALOGO = [
   },
   {
     "sku": "6951455212118",
-    "name": "Luminaria LED solar de exterior · IP65 según inventario",
+    "name": "Luminaria LED solar de exterior · IP65",
     "group": "luces",
     "price": 24990,
     "stock": 2,
@@ -1177,7 +1177,7 @@ const CATALOGO = [
     "price": 29990,
     "stock": 2,
     "unit": "unidad",
-    "description": "Sirena para señalización sonora con control remoto. El inventario indica respaldo por batería y cargador incluido. Consulta alcance y montaje.",
+    "description": "Sirena para señalización sonora con control remoto. Incluye respaldo por batería y cargador. Consulta alcance y montaje.",
     "family": "siren",
     "source": null,
     "ask": false,
@@ -1232,7 +1232,7 @@ const CATALOGO = [
     "price": 8990,
     "stock": 19,
     "unit": "unidad",
-    "description": "Gabinete empotrable para organizar hasta ocho polos. La referencia Lexo coincide con el EAN del inventario. Comprueba ocupación y profundidad según tus módulos.",
+    "description": "Gabinete empotrable para organizar hasta ocho polos. Comprueba ocupación y profundidad según tus módulos.",
     "family": "small-panel",
     "source": [
       "Ficha Lexo · EAN coincidente",
@@ -1384,7 +1384,7 @@ const CATALOGO = [
     "price": 24990,
     "stock": 2,
     "unit": "unidad",
-    "description": "Cámara analógica para un sistema con grabador compatible. El inventario indica lente de 2,8 mm, 5 MP y alimentación de 12 V CC. Confirma el modelo exacto.",
+    "description": "Cámara analógica para un sistema con grabador compatible. Lente de 2,8 mm, 5 MP y alimentación de 12 V CC.",
     "family": "bullet-camera",
     "source": null,
     "ask": false,
@@ -1449,7 +1449,7 @@ const PREGUNTAS = [
   ['¿Puedo aprovechar cámaras que ya tengo?', 'Depende del modelo, estado de los equipos, grabador y cableado. Ten a mano las referencias para validar compatibilidad antes de cotizar.'],
   ['¿Cuánto cuesta y cuánto tarda una instalación?', 'El presupuesto y el plazo se definen por proyecto. Dependen del número de puntos, las condiciones de montaje, la alimentación, el cableado y la configuración requerida.'],
   ['¿Puedo revisar las cámaras desde el celular?', 'Los equipos compatibles admiten acceso mediante su aplicación y una conexión adecuada. Confirma el modelo y cómo se configurará el acceso al solicitar presupuesto.'],
-  ['¿Qué marcas puedo ver en el catálogo?', 'El inventario registra cámaras IMOU, Cisco y UNV. En cada ficha puedes revisar la referencia disponible y lo que falta confirmar para tu instalación.'],
+  ['¿Qué marcas puedo ver en el catálogo?', 'Trabajamos con cámaras IMOU, Cisco y UNV. En cada ficha puedes revisar el modelo disponible y sus características.'],
   ['¿Dónde están ubicados?', 'Estamos en Batuco, comuna de Lampa. La dirección exacta, los horarios y el canal directo los confirmaremos en la página de contacto.'],
   ['¿Hay despacho a mi comuna?', 'Puedes elegir retiro en Batuco o despacho indicando tu comuna y región. El costo y el plazo se informan antes de pagar.'],
   ['¿El cable se vende por metro o por rollo?', 'La unidad aparece junto al precio. Cuando la longitud o el formato del listado está pendiente, la ficha ofrece una consulta antes de añadir el producto al carrito.'],
@@ -1468,7 +1468,7 @@ const POLITICAS = {
     ['Cómo solicitar atención','Guarda el comprobante de compra y el código del producto. El canal, la dirección y el proceso de recepción se incorporarán antes de abrir las ventas.'],
   ], source:['Comercio electrónico y derechos del consumidor · SERNAC','https://www.sernac.cl/portal/618/w3-propertyvalue-20982.html']},
   terminos: {title:'Términos de compra', intro:'Borrador para la tienda online de Cyber Chile Electric.', sections:[
-    ['Información antes de comprar','Cada ficha identifica la referencia, presentación y precio en pesos chilenos. La tienda deberá verificar existencia, precio final, impuestos aplicables, entrega y costos de despacho antes de confirmar el pago.'],
+    ['Información antes de comprar','Cada ficha identifica la referencia, presentación y precio en pesos chilenos. Los precios son netos y se les suma el IVA. La tienda confirma existencia, entrega y costo de despacho antes del pago.'],
     ['Confirmación de una orden','El resumen de una compra real incluirá los productos, cantidades, condiciones de entrega y monto total. Las condiciones de pago y el canal de soporte deberán estar publicados antes de abrir el servicio.'],
     ['Identificación del vendedor','Razón social, RUT, dirección y canal comercial pendientes de confirmación. El carrito del prototipo permite revisar el recorrido con los precios del exporte.'],
   ], source:['Reglamento de Comercio Electrónico · Biblioteca del Congreso Nacional','https://www.bcn.cl/leychile/Navegar/imprimir?idNorma=1165504&idParte=0']},
@@ -1879,6 +1879,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const CLP = n => '$' + Math.round(n).toLocaleString('es-CL');
 const IVA = n => Math.round(n * 0.19), CON_IVA = n => n + IVA(n);
+const unURI = s => { try { return decodeURIComponent(s); } catch { return s; } };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CT = Object.assign({ whatsapp: '', telefono: '', correo: '', direccion: '', horario: '', rut: '' }, window.CONTACTO || {});
 const asset = p => (window.CC_ASSETS && window.CC_ASSETS[p]) || 'assets/' + p;
@@ -2275,7 +2276,7 @@ const offer = (() => {
 })();
 const discount = () => offer.on() ? Math.round(Cart.total() * OFERTA.porciento / 100) : 0;
 const neto = () => Cart.total() - discount();
-const offerUntil = () => new Date(offer.end).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const offerUntil = () => new Date(offer.end).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const cdParts = () => { const s = Math.max(0, Math.floor((offer.end - Date.now()) / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')); };
 const countdownHTML = () => `<span class="cd" data-cd role="timer" aria-label="Tiempo restante de la oferta">${cdParts().map((v, i) => `<span><b>${v}</b><small>${['horas', 'min', 'seg'][i]}</small></span>`).join('')}</span>`;
 const offerTerms = () => `Solo para tu primera compra, sobre el valor neto de los productos. Vence el ${offerUntil()}. La tienda lo confirma antes del pago; no se cobra nada en este sitio.`;
@@ -2379,7 +2380,7 @@ document.addEventListener('click', e => {
   const sku = b.dataset.fav, on = Favs.toggle(sku);
   $$('[data-fav]').filter(x => x.dataset.fav === sku).forEach(x => x.setAttribute('aria-pressed', on));
   toast(on ? 'Guardado en favoritos' : 'Quitado de favoritos', on ? ['Ver favoritos', '#/favoritos'] : null);
-  if (!on && document.body.dataset.page === 'favoritos') render();
+  if (!on && document.body.dataset.page === 'favoritos') { if (Favs.list.length) b.closest('.pc')?.remove(); else render(); }
 });
 
 ;
@@ -2670,7 +2671,7 @@ function productHTML(sku) {
       ${canBuy(p) ? `<div class="buy"><div class="qty" role="group" aria-label="Cantidad"><button type="button" id="qm" aria-label="Menos">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="Más">+</button></div><button class="btn" style="flex:1" type="button" data-add="${esc(p.sku)}">${icon('cart')} Agregar al carrito</button></div>`
         : `<div class="buy"><a class="btn" style="flex:1" href="#/cotizar?sku=${encodeURIComponent(p.sku)}">${icon('mail')} ${p.stock <= 0 ? 'Consultar disponibilidad' : 'Consultar precio'}</a></div>`}
       <a class="btn ghost sm" style="align-self:flex-start" href="#/cotizar?sku=${encodeURIComponent(p.sku)}">¿Dudas? Pregúntanos por este producto</a>
-      <button class="btn ghost sm" style="align-self:flex-start" type="button" data-share>${icon('copy')} Copiar enlace del producto</button>
+      <button class="btn ghost sm" style="align-self:flex-start" type="button" data-share>${icon('copy')} Copiar enlace del producto</button>${favBtn(p, 'fav fav-inline')}
       <div class="perks"><div class="perk">${icon('pin')}Retiro en Batuco</div><div class="perk">${icon('truck')}Despacho a regiones y comunas</div><div class="perk">${icon('shield')}Garantía legal</div></div>
       <table class="specs"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
       ${photoSrc}${src}
@@ -2694,7 +2695,7 @@ function bindProduct(root, sku) {
   $('#ld')?.remove(); document.head.append(ld);
 }
 
-const ORDER = store.get('order', { nombre: '', correo: '', telefono: '', entrega: 'retiro', comuna: '', region: '', nota: '' });
+const ORDER = Object.assign({ nombre: '', correo: '', telefono: '', entrega: 'retiro', comuna: '', region: '', nota: '' }, store.get('order', {}));
 function orderText(o) {
   const lines = Cart.items.map(i => { const p = BY_SKU.get(i.sku); return `• ${i.qty} × ${p.name} (SKU ${p.sku}) — ${CLP(p.price * i.qty)}`; });
   return `Pedido para Cyber Chile Electric\n\n${lines.join('\n')}\n\nNeto: ${CLP(Cart.total())}${discount() ? `\nDescuento primera compra ${OFERTA.porciento}% (vence ${offerUntil()}): -${CLP(discount())}` : ''}\nIVA 19%: ${CLP(IVA(neto()))}\nTotal: ${CLP(CON_IVA(neto()))} (sin despacho)\nEntrega: ${o.entrega === 'retiro' ? 'Retiro en Batuco' : `Despacho a ${o.comuna}${o.region ? ', ' + o.region : ''}`}\n\nNombre: ${o.nombre}\nCorreo: ${o.correo}\nTeléfono: ${o.telefono || '—'}${o.nota ? `\nNota: ${o.nota}` : ''}`;
@@ -2845,7 +2846,7 @@ function render() {
     case '': html = homeHTML(); after = r => { cleanup.push(startHero(r)); bindPlanner(r); bindRail(r); }; break;
     case 'seguridad': html = seguridadHTML(); after = r => bindPlanner(r); break;
     case 'catalogo': parseCatalog(q); html = catalogHTML(); after = r => bindCatalog(r); break;
-    case 'producto': html = productHTML(decodeURIComponent(seg[1] || '')); after = r => bindProduct(r, decodeURIComponent(seg[1] || '')); break;
+    case 'producto': html = productHTML(unURI(seg[1] || '')); after = r => bindProduct(r, unURI(seg[1] || '')); break;
     case 'carrito': html = cartHTML(); after = r => cleanup.push(bindCart(r)); break;
     case 'cotizar': html = quoteHTML(q); after = r => bindQuote(r); break;
     case 'nosotros': html = aboutHTML(); break;
@@ -2858,7 +2859,7 @@ function render() {
     default: html = notFoundHTML();
   }
   main.innerHTML = html;
-  const p = name === 'producto' ? BY_SKU.get(decodeURIComponent(seg[1] || '')) : null;
+  const p = name === 'producto' ? BY_SKU.get(unURI(seg[1] || '')) : null;
   document.title = `${p ? p.name : (TITLES[name] ?? 'Página no encontrada')} · Cyber Chile Electric`;
   $$('.primary a').forEach(a => { const h = a.getAttribute('href').slice(2); a.toggleAttribute('aria-current', (h && name === h) || (h === 'catalogo' && name === 'producto')); if (a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); });
   splitAll(main); after(main); reveal(main); countUp(main);
@@ -2886,7 +2887,7 @@ function boot() {
   initChrome(); mountDrawer(); mountPalette(); bindGlobal(); initPointerFx(); initScrollFx();
   addEventListener('hashchange', () => {
     const h = location.hash;
-    if (h && !h.startsWith('#/') && h.length > 1) { const el = document.getElementById(decodeURIComponent(h.slice(1))); if (el) { el.scrollIntoView({ behavior: 'smooth' }); return; } }
+    if (h && !h.startsWith('#/') && h.length > 1) { const el = document.getElementById(unURI(h.slice(1))); if (el) { el.scrollIntoView({ behavior: 'smooth' }); return; } }
     navigate();
   });
   render();
