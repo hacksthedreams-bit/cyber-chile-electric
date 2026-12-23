@@ -1910,7 +1910,7 @@ const IC = {
   cable: '<path d="M4 8c0-3 3-3 5-3h6c3 0 5 1.500 5 4s-2 4-5 4H9c-3 0-5 1.500-5 4s2 3 5 3h8"/>',
   net: '<rect x="3" y="14" width="18" height="6" rx="1.500"/><path d="M7 17h.01M11 17h.01M12 14V9M12 9a8 8 0 0 1 6 2M12 9a8 8 0 0 0-6 2"/>',
   wrench: '<path d="M21 6.500a5 5 0 0 1-7 5L6 19.500a2 2 0 0 1-3-3l8-8a5 5 0 0 1 5-7l-3 3 1 3 3 1z"/>',
-  fix: '<path d="M4 20 14 10M14 10l-2-5 5-2 4 4-2 5zM4 20l3-1"/>',
+  fix: '<path d="M8 10h7a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM9 10V6h5v4M14 6h2M7 15h9M19 4h.01M21 7h.01M19 10h.01"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   wa: '<path d="M4 20l1.300-4A8 8 0 1 1 8 18.700z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500l1-1.500-2-1-1 .8a4 4 0 0 1-1.800-1.800l.8-1-1-2z"/>',
   download: '<path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/>',
@@ -2279,7 +2279,7 @@ function heroHTML() {
       <figure class="active" style="--focus:76% 51%;--phone:79% 48%"><img src="${asset('camara.webp')}" alt="" fetchpriority="high" decoding="async"></figure>
       <figure style="--focus:72% 56%;--phone:80% 58%"><img src="${asset('ferreteria-amplia.webp')}" alt="" decoding="async"></figure>
     </div>
-    <div class="shade"></div><div class="grid"></div><div class="glow"></div><div class="scan"></div>
+    <div class="shade"></div><div class="glow"></div>
     <div class="hero-inner"><div class="shell" style="width:min(100% - 2*var(--edge),var(--maxw))">
       <div class="hero-copy-wrap"><div class="hero-copy" id="hero-copy" role="tabpanel" aria-live="polite">
         <p class="eyebrow" id="h-eye">${T.eyebrow}</p>
@@ -2288,13 +2288,6 @@ function heroHTML() {
         <div class="hero-actions"><a class="btn" id="h-cta" href="${T.href}">${T.cta}${icon('arrow', 'arrow')}</a><a class="btn ghost-dark" id="h-cta2" href="#/cotizar">Pedir asesoría</a></div>
       </div></div></div>
     </div>
-    <div class="rec" aria-hidden="true"><i></i>REC <time>00:00:00</time><span>· CAM 01</span></div>
-    <div class="hero-chips" aria-hidden="true">
-      <div class="chip"><span class="ico">${icon('box')}</span><div><b data-count="${PRODS.length}">${PRODS.length}</b><small>productos en catálogo</small></div></div>
-      <div class="chip"><span class="ico am">${icon('pin')}</span><div><b>Batuco, Lampa</b><small>Retiro o despacho</small></div></div>
-      <div class="chip"><span class="ico">${icon('shield')}</span><div><b>Instalación</b><small>Cámaras para casa, local o bodega</small></div></div>
-    </div>
-    <i class="scroll-cue" aria-hidden="true"></i>
     <div class="hero-bar"><div class="shell"><div role="tablist" aria-label="Elige un rubro" style="display:contents">
       <button class="tab" role="tab" id="tab-seguridad" aria-selected="true" data-tab="seguridad">${icon('cam')}<span><strong>Seguridad e instalación</strong><small>Cámaras para casas y negocios</small></span></button>
       <button class="tab" role="tab" id="tab-ferreteria" aria-selected="false" data-tab="ferreteria" tabindex="-1">${icon('bolt')}<span><strong>Ferretería eléctrica</strong><small>Materiales y herramientas</small></span></button></div>
@@ -2308,31 +2301,52 @@ function startHero(root) {
   let cur = 'seguridad', timer = null, playing = !reduceMotion;
   hero.classList.toggle('playing', playing);
   tour.setAttribute('aria-pressed', String(playing));
-  const set = key => {
-    cur = key; const T = TOPICS[key]; hero.dataset.slide = key;
-    figs.forEach((f, i) => f.classList.toggle('active', i === T.media));
-    tabs.forEach(t => { const on = t.dataset.tab === key; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+  let visible = true, held = false, outT = 0, leaveT = 0;
+  const other = () => cur === 'seguridad' ? 'ferreteria' : 'seguridad';
+  const schedule = () => {
+    clearTimeout(timer);
+    const run = playing && visible && !held && !document.hidden;
+    hero.classList.remove('playing'); void hero.offsetWidth; hero.classList.toggle('playing', run);
+    if (run) timer = setTimeout(() => set(other()), 7000);
+  };
+  const paintCopy = key => {
+    const T = TOPICS[key];
     $('#h-eye', hero).textContent = T.eyebrow; const hh = $('#h-h', hero); hh.innerHTML = T.h; delete hh.dataset.split; splitWords(hh); $('#h-lead', hero).textContent = T.lead;
     const c = $('#h-cta', hero); c.innerHTML = `${T.cta}${icon('arrow', 'arrow')}`; c.href = T.href;
     const c2 = $('#h-cta2', hero); c2.textContent = key === 'seguridad' ? 'Pedir asesoría' : 'Buscar un producto'; c2.href = key === 'seguridad' ? '#/cotizar' : '#/catalogo';
-    copy.classList.remove('swap'); void copy.offsetWidth; copy.classList.add('swap');
-    hero.classList.remove('playing'); void hero.offsetWidth; hero.classList.toggle('playing', playing);
-    clearTimeout(timer); if (playing) timer = setTimeout(() => set(cur === 'seguridad' ? 'ferreteria' : 'seguridad'), 7000);
+    copy.classList.remove('out', 'swap'); void copy.offsetWidth; copy.classList.add('swap');
+  };
+  const set = key => {
+    if (key === cur) { schedule(); return; }
+    cur = key; const T = TOPICS[key]; hero.dataset.slide = key;
+    clearTimeout(leaveT);
+    figs.forEach((f, i) => { const on = i === T.media; f.classList.toggle('leaving', !on && f.classList.contains('active')); f.classList.toggle('active', on); });
+    leaveT = setTimeout(() => figs.forEach(f => f.classList.remove('leaving')), 1300);
+    tabs.forEach(t => { const on = t.dataset.tab === key; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    clearTimeout(outT);
+    if (reduceMotion) paintCopy(key); else { copy.classList.add('out'); outT = setTimeout(() => paintCopy(key), 230); }
+    schedule();
   };
   tabs.forEach(t => t.addEventListener('click', () => set(t.dataset.tab)));
-  tabs.forEach(t => t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = cur === 'seguridad' ? 'ferreteria' : 'seguridad'; set(n); $('#tab-' + n, hero).focus(); } }));
+  tabs.forEach(t => t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = other(); set(n); $('#tab-' + n, hero).focus(); } }));
   tour.addEventListener('click', () => {
-    playing = !playing; tour.setAttribute('aria-pressed', String(playing)); $('span', tour).textContent = playing ? 'Pausar recorrido' : 'Reproducir recorrido'; tour.setAttribute('aria-label', playing ? 'Pausar recorrido' : 'Reproducir recorrido');
-    hero.classList.toggle('playing', playing); clearTimeout(timer); if (playing) { set(cur); }
+    playing = !playing; const label = playing ? 'Pausar recorrido' : 'Reproducir recorrido';
+    tour.setAttribute('aria-pressed', String(playing)); $('span', tour).textContent = label; tour.setAttribute('aria-label', label);
+    schedule();
   });
-  const vis = () => { if (document.hidden) { clearTimeout(timer); } else if (playing) set(cur); };
+  copy.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { held = true; schedule(); } });
+  copy.addEventListener('focusout', () => { if (held) { held = false; schedule(); } });
+  let sx = 0, sy = 0;
+  hero.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  hero.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) set(other()); }, { passive: true });
+  const io2 = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => { const v = e.intersectionRatio > .25; if (v !== visible) { visible = v; schedule(); } }, { threshold: [0, .25, .5] }) : null;
+  if (io2) io2.observe(hero);
+  const vis = () => schedule();
   document.addEventListener('visibilitychange', vis);
   const onMove = e => { if (reduceMotion || innerWidth < 900) return; const r = hero.getBoundingClientRect(); hero.style.setProperty('--gx', (e.clientX - r.left) + 'px'); hero.style.setProperty('--gy', (e.clientY - r.top) + 'px'); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; hero.style.setProperty('--px', (x * -18).toFixed(1) + 'px'); hero.style.setProperty('--py', (y * -12).toFixed(1) + 'px'); };
   hero.addEventListener('pointermove', onMove, { passive: true });
-  if (playing) timer = setTimeout(() => set('ferreteria'), 7000);
-  const rec = $('.rec time', hero), t0 = Date.now();
-  const tick = setInterval(() => { const n = Math.floor((Date.now() - t0) / 1000) + 3600 * 3 + 47 * 60 + 12; rec.textContent = [n / 3600 | 0, (n / 60 | 0) % 60, n % 60].map(v => String(v).padStart(2, '0')).join(':'); }, 1000);
-  return () => { clearInterval(tick); clearTimeout(timer); document.removeEventListener('visibilitychange', vis); };
+  schedule();
+  return () => { clearTimeout(timer); clearTimeout(outT); clearTimeout(leaveT); if (io2) io2.disconnect(); document.removeEventListener('visibilitychange', vis); };
 }
 
 const PLAN = { space: 'casa', zones: 4, night: 'ir' };
@@ -2401,8 +2415,7 @@ function homeHTML() {
   <section class="section band" style="padding-bottom:20px"><div class="shell"><div class="sec-head row rv"><div><span class="eyebrow">Destacados</span><h2 style="margin-top:14px">Listos para llevar</h2></div><div class="rail-ctl"><button type="button" data-rail="-1" aria-label="Anterior">${icon('left')}</button><button type="button" data-rail="1" aria-label="Siguiente">${icon('right')}</button></div></div><div class="rail" id="rail">${feat.map((p, i) => card(p, i)).join('')}</div></div></section>
   <section class="section"><div class="shell split"><div class="photo rv left"><img data-parallax src="${asset('alero-1200.webp')}" alt="Cámara de seguridad instalada bajo un alero frente a una bodega" loading="lazy" decoding="async"><span class="tag"><i></i>Instalación de cámaras en Batuco</span></div>
     <div class="rv right" style="--i:2"><span class="eyebrow">Cámaras e instalación</span><h2 style="font-size:clamp(30px,4.2vw,50px);margin:14px 0 14px">De la idea a la imagen en tu celular.</h2><p class="lead">Un proceso simple, pensado para que no tengas que ser experto.</p>
-      <ol class="steps">${steps.map(([t, d]) => `<li><div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol>
-      <div class="stats"><div class="stat"><b data-count="${PRODS.length}">0</b><span>productos</span></div><div class="stat"><b data-count="${BRAND_COUNT.length}">0</b><span>marcas</span></div><div class="stat"><b data-count="${PRODS.reduce((n, p) => n + p.stock, 0)}">0</b><span>unidades en stock</span></div></div></div></div></section>
+      <ol class="steps">${steps.map(([t, d]) => `<li><div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol></div></div></section>
   <section class="section" style="padding-top:0"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Proyectos</span><h2>Empieza por lo que vas a hacer</h2></div><div class="proj">${PROYECTOS.map((p, i) => `<a class="proj-card rv" style="--i:${i}" href="#/catalogo?g=${p.groups[0]}"><span class="n">0${i + 1}</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><span class="tags">${p.groups.map(g => `<span class="tag">${esc(CATEGORIAS[g])}</span>`).join('')}</span></a>`).join('')}</div></div></section>
   <div class="brands"><small>Marcas en nuestro catálogo</small><div class="marquee-mask"><div class="marquee">${mq}${mq}</div></div></div>
   <section class="section"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Preguntas frecuentes</span><h2>Lo que más nos preguntan</h2></div>${faqHTML(6)}<p style="margin-top:20px"><a class="btn ghost sm" href="#/preguntas">Ver todas las preguntas</a></p></div></section>
@@ -2448,7 +2461,7 @@ function catalogHTML() {
     <div class="search" role="search">${icon('search')}<input id="q" class="input" type="search" placeholder="Busca por nombre, marca o código…" value="${esc(CS.q)}" aria-label="Buscar en el catálogo" autocomplete="off"></div>
     <label class="sr-only" for="sort">Ordenar</label><select id="sort" class="input" style="width:auto">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${CS.s === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <div class="seg-mini" role="group" aria-label="Vista"><button type="button" data-view="grid" aria-pressed="${CS.v === 'grid'}" aria-label="Cuadrícula">${icon('grid')}</button><button type="button" data-view="list" aria-pressed="${CS.v === 'list'}" aria-label="Lista">${icon('list')}</button></div>
-    <button class="btn ghost sm filter-btn" type="button" id="open-f">${icon('filter')} Filtros</button></div>
+    <button class="btn ghost sm filter-btn" type="button" id="open-f" aria-label="Filtros">${icon('filter')}<span>Filtros</span></button></div>
   <div class="cat-layout"><aside class="filters" id="filters" aria-label="Filtros">
     <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font:800 20px var(--font-display)">Filtros</strong><button class="btn ghost sm" type="button" id="clear-f">Limpiar</button></div>
     <div><h3>Categoría</h3><div class="f-list" id="f-g"></div></div>
