@@ -1781,7 +1781,7 @@ const MARCO_CHILE = {
 };
 
 ;
-const OFERTA = { activa: true, porciento: 5, horas: 48, minimo: 30000, tope: 15000 };
+const OFERTA = { activa: true, porciento: 5, horas: 1, minimo: 30000, tope: 15000 };
 
 const INSTALACION = [[1, 45000], [2, 75000], [4, 129000], [8, 239000]];
 
@@ -1800,7 +1800,7 @@ const OPINIONES = [];
   const inst = PREGUNTAS.find(q => q[0].startsWith('¿Cuánto cuesta y cuánto tarda'));
   if (inst) inst[1] = `La mano de obra parte en ${clp(INSTALACION[0][1])} + IVA por una cámara y en ${clp(INSTALACION[2][1])} + IVA hasta ${INSTALACION[2][0]} cámaras. Equipos y cable van aparte. El valor final y el plazo dependen de alturas, distancias y canalización.`;
   if (!OFERTA.activa) return;
-  const cond = `${OFERTA.porciento}% sobre el valor neto de los productos en tu primera compra, desde ${clp(OFERTA.minimo)} netos y con un máximo de ${clp(OFERTA.tope)}. Dura ${OFERTA.horas} horas desde tu primera visita. No incluye instalación ni despacho, y la tienda lo confirma antes del pago.`;
+  const cond = `${OFERTA.porciento}% sobre el valor neto de los productos en tu primera compra, desde ${clp(OFERTA.minimo)} netos y con un máximo de ${clp(OFERTA.tope)}. Dura ${OFERTA.horas === 1 ? '1 hora' : OFERTA.horas + ' horas'} desde tu primera visita. No incluye instalación ni despacho, y la tienda lo confirma antes del pago.`;
   PREGUNTAS.push(['¿Cómo funciona el descuento de primera compra?', cond]);
   MARCO_CHILE.terminos.sections.splice(2, 0, ['Descuento de primera compra', cond]);
 })();
@@ -2377,7 +2377,8 @@ function bindGlobal() {
 const offer = (() => {
   if (!OFERTA.activa) return { on: () => false, end: 0 };
   let end = +store.get('oferta', 0);
-  if (!end) { end = Date.now() + OFERTA.horas * 3600000; store.set('oferta', end); }
+  const max = Date.now() + OFERTA.horas * 3600000;
+  if (!end || end > max) { end = max; store.set('oferta', end); }
   return { end, on: () => Date.now() < end };
 })();
 const discount = () => offer.on() && Cart.total() >= OFERTA.minimo ? Math.min(OFERTA.tope, Math.round(Cart.total() * OFERTA.porciento / 100)) : 0;
