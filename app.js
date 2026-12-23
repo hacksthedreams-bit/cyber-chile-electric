@@ -2050,9 +2050,39 @@ const PRODS = CATALOGO.map(p => ({
   serie: !FOTOS[p.sku] && FOTOS_SERIE[p.sku] || '',
   desc: COPY_PRODUCTO[p.sku] || p.description,
   cat: CATEGORIAS[p.group] || p.group,
-  hay: plain(`${p.name} ${p.sku} ${brandOf(p.name)} ${CATEGORIAS[p.group] || ''}`),
+  hay: plain(`${p.name} ${p.sku} ${brandOf(p.name)} ${CATEGORIAS[p.group] || ''}`).replace(/wi-fi/g, 'wifi'),
 }));
 const BY_SKU = new Map(PRODS.map(p => [p.sku, p]));
+
+const BREAKER = ['interruptor automatico', 'termomagnetico'];
+const SINONIMOS = {
+  foco: ['reflector', 'luminaria'], luz: ['iluminacion'], huincha: ['cinta electrica'], aislante: ['cinta electrica'], aisladora: ['cinta electrica'],
+  breaker: BREAKER, termico: BREAKER, automatico: BREAKER, termomagnetico: BREAKER,
+  toma: ['tomacorriente', 'enchufe'], enchufe: ['tomacorriente'], pintura: ['esmalte'], diluyente: ['disolvente'], thinner: ['disolvente'],
+  pasto: ['cesped'], wifi: ['wvc80'], rj45: ['keystone', 'utp'], internet: ['wifi', 'switch', 'utp'],
+};
+const VACIAS = new Set(['de', 'del', 'para', 'con', 'el', 'la', 'los', 'las', 'un', 'una', 'y']);
+const VOCAB = [...new Set(PRODS.flatMap(p => p.hay.split(/[^a-z0-9]+/)).filter(w => w.length > 3 && !/\d/.test(w)))];
+function casi(a, b) {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+function variantes(w) {
+  const base = [w];
+  if (w.length > 3 && w.endsWith('s')) base.push(w.slice(0, -1));
+  if (w.length > 4 && w.endsWith('es')) base.push(w.slice(0, -2));
+  const v = [...new Set([...base, ...base.flatMap(b => Object.hasOwn(SINONIMOS, b) ? SINONIMOS[b] : [])])];
+  if (w.length < 5 || v.some(x => PRODS.some(p => p.hay.includes(x)))) return v;
+  return v.concat(VOCAB.filter(x => x[0] === w[0] && base.some(b => casi(b, x))));
+}
+function matcher(q) {
+  let words = plain(q).replace(/wi[- ]?fi/g, 'wifi').trim().split(/\s+/).filter(Boolean);
+  if (words.some(w => !VACIAS.has(w))) words = words.filter(w => !VACIAS.has(w));
+  const alts = words.map(variantes);
+  return p => alts.every(a => a.some(x => p.hay.includes(x)));
+}
 const GROUP_COUNT = PRODS.reduce((m, p) => (m[p.group] = (m[p.group] || 0) + 1, m), {});
 const BRAND_COUNT = [...PRODS.reduce((m, p) => (p.brand && m.set(p.brand, (m.get(p.brand) || 0) + 1), m), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es-CL'));
 const LOW = 3;
@@ -2325,8 +2355,8 @@ function mountPalette() {
 }
 function markPal() { $$('a', palList).forEach((a, i) => { a.classList.toggle('sel', i === palSel); if (i === palSel) a.scrollIntoView({ block: 'nearest' }); }); }
 function renderPal() {
-  const q = plain(palIn.value).trim().split(/\s+/).filter(Boolean);
-  palItems = (q.length ? PRODS.filter(p => q.every(w => p.hay.includes(w))) : PRODS.filter(p => p.photo)).slice(0, 8);
+  const q = palIn.value.trim();
+  palItems = PRODS.filter(q ? matcher(q) : p => p.photo).slice(0, 8);
   palSel = 0;
   palList.innerHTML = palItems.length ? palItems.map(p => `<li><a href="#/producto/${encodeURIComponent(p.sku)}"><span class="pth">${p.photo ? productImg(p, 360) : art(p)}</span><span><span class="t">${esc(p.name)}</span><small>${esc(p.cat)}${p.brand ? ' · ' + esc(p.brand) : ''}</small></span><span class="pr">${p.price ? CLP(p.price) : ''}</span></a></li>`).join('') : `<li class="none">Sin resultados para “${esc(palIn.value)}”. Prueba con otra palabra o <a href="#/cotizar" style="color:var(--blue);font-weight:700" data-x>pide asesoría</a>.</li>`;
   markPal();
@@ -2771,9 +2801,9 @@ function parseCatalog(q) {
   Object.assign(CS, { q: q.get('q') || '', g: q.get('g') || '', b: q.get('b') || '', s: SORTS[q.get('s')] ? q.get('s') : 'rel', stock: q.get('stock') === '1', min: q.get('min') || '', max: q.get('max') || '', v: q.get('v') === 'list' ? 'list' : store.get('view', 'grid'), n: PAGE });
 }
 function filterProds(skip) {
-  const words = plain(CS.q).trim().split(/\s+/).filter(Boolean);
+  const coincide = matcher(CS.q);
   const min = +CS.min || 0, max = +CS.max || Infinity;
-  return PRODS.filter(p => (!words.length || words.every(w => p.hay.includes(w))) && (skip === 'g' || !CS.g || p.group === CS.g) && (skip === 'b' || !CS.b || p.brand === CS.b) && (!CS.stock || p.stock > 0) && (p.price >= min || p.ask) && (p.price <= max || p.ask));
+  return PRODS.filter(p => coincide(p) && (skip === 'g' || !CS.g || p.group === CS.g) && (skip === 'b' || !CS.b || p.brand === CS.b) && (!CS.stock || p.stock > 0) && (p.price >= min || p.ask) && (p.price <= max || p.ask));
 }
 function sortProds(a) {
   const r = [...a];
@@ -2788,6 +2818,7 @@ function catalogHTML() {
     <label class="sr-only" for="sort">Ordenar</label><select id="sort" class="input" style="width:auto">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${CS.s === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <div class="seg-mini" role="group" aria-label="Vista"><button type="button" data-view="grid" aria-pressed="${CS.v === 'grid'}" aria-label="Cuadrícula">${icon('grid')}</button><button type="button" data-view="list" aria-pressed="${CS.v === 'list'}" aria-label="Lista">${icon('list')}</button></div>
     <button class="btn ghost sm filter-btn" type="button" id="open-f" aria-label="Filtros">${icon('filter')}<span>Filtros</span></button></div>
+  <div class="quick-cats" id="quick" role="group" aria-label="Categorías"></div>
   <div class="cat-layout"><aside class="filters" id="filters" aria-label="Filtros">
     <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font:800 20px var(--font-display)">Filtros</strong><button class="btn ghost sm" type="button" id="clear-f">Limpiar</button></div>
     <div><h3>Categoría</h3><div class="f-list" id="f-g"></div></div>
@@ -2809,6 +2840,8 @@ function bindCatalog(root) {
     const gc = filterProds('g').reduce((m, p) => (m[p.group] = (m[p.group] || 0) + 1, m), {});
     const bc = filterProds('b').reduce((m, p) => p.brand ? (m[p.brand] = (m[p.brand] || 0) + 1, m) : m, {});
     $r('#f-g').innerHTML = `<button class="f-opt" type="button" data-g="" aria-pressed="${!CS.g}">Todas<em>${Object.values(gc).reduce((a, b) => a + b, 0)}</em></button>` + GROUP_ORDER.map(g => `<button class="f-opt" type="button" data-g="${g}" aria-pressed="${CS.g === g}">${esc(CATEGORIAS[g])}<em>${gc[g] || 0}</em></button>`).join('');
+    $r('#quick').innerHTML = ['', ...GROUP_ORDER].filter(g => !g || gc[g] || CS.g === g).map(g => `<button type="button" data-g="${g}" aria-pressed="${CS.g === g}">${g ? icon(GROUP_ICON[g]) + esc(CATEGORIAS[g]) : 'Todas'}</button>`).join('');
+    const on = $r('#quick [aria-pressed="true"]'); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 16;
     $r('#f-b').innerHTML = `<button class="f-opt" type="button" data-b="" aria-pressed="${!CS.b}">Todas</button>` + BRAND_COUNT.map(([b]) => `<button class="f-opt" type="button" data-b="${esc(b)}" aria-pressed="${CS.b === b}">${esc(b)}<em>${bc[b] || 0}</em></button>`).join('');
   };
   const paint = (keepN) => {
