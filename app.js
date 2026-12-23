@@ -2529,6 +2529,49 @@ function installHTML() {
     <p class="src">Más de ${INSTALACION[INSTALACION.length - 1][0]} cámaras se cotiza en terreno. El valor final depende de alturas, distancias y canalización.</p></div>`;
 }
 
+const CLOCK_FMT = new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+const DATE_FMT = new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', weekday: 'long', day: 'numeric', month: 'long' });
+const clockNow = () => { const d = new Date(), [h, m, s] = CLOCK_FMT.format(d).split(':').map(Number); return { h, m, s, date: DATE_FMT.format(d) }; };
+const pad2 = n => String(n).padStart(2, '0');
+const clockVars = t => `--h:${(t.h % 12) * 30 + t.m / 2}deg;--m:${t.m * 6 + t.s / 10}deg;--s:${t.s * 6}deg`;
+const ringTicks = () => Array.from({ length: 60 }, (_, i) => `<line x1="200" y1="${i % 5 ? 20 : 14}" x2="200" y2="30" transform="rotate(${i * 6} 200 200)"${i % 5 ? '' : ' class="big"'}/>`).join('');
+const blades = () => Array.from({ length: 8 }, (_, i) => `<path d="M200 118 L258 142 L222 178 Z" transform="rotate(${i * 45} 200 200)"/>`).join('');
+
+function clockHTML() {
+  const t = clockNow();
+  return `<section class="section clock-wrap"><div class="shell"><div class="ckpanel rv">
+    <div class="clock-txt"><span class="eyebrow">Vigilancia 24/7</span><h2>Mientras el reloj avanza, tu cámara mira.</h2><p>De día o de noche, revisa tu casa o negocio desde el celular.</p><a class="btn amber" href="${location.hash.startsWith('#/seguridad') ? '#/cotizar">Pedir instalación' : '#/seguridad">Ver cámaras'} ${icon('arrow', 'arrow')}</a></div>
+    <div class="cam-clock" data-camclock style="${clockVars(t)}" role="img" aria-label="Reloj con forma de cámara, hora de Santiago">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs><radialGradient id="lg" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#2c8fe0"/><stop offset=".45" stop-color="#0b3563"/><stop offset="1" stop-color="#01060e"/></radialGradient></defs>
+        <circle class="shell-ring" cx="200" cy="200" r="194"/>
+        <g class="ticks">${ringTicks()}</g>
+        <circle class="orbit" cx="200" cy="200" r="158"/>
+        <circle class="arc arc-h" cx="200" cy="200" r="144"/><circle class="arc arc-m" cx="200" cy="200" r="130"/>
+        <circle class="glass" cx="200" cy="200" r="114" fill="url(#lg)"/>
+        <g class="iris">${blades()}</g>
+        <circle class="pupil" cx="200" cy="200" r="78"/>
+        <g class="glint"><ellipse cx="160" cy="145" rx="30" ry="15" transform="rotate(-35 160 145)"/><circle cx="246" cy="254" r="7"/></g>
+        <g class="hand hand-h"><circle cx="200" cy="56" r="8"/></g><g class="hand hand-m"><circle cx="200" cy="70" r="5"/></g><g class="hand hand-s"><line x1="200" y1="14" x2="200" y2="84"/><circle cx="200" cy="42" r="4"/></g>
+      </svg>
+      <div class="cam-read" aria-hidden="true"><b data-hm>${pad2(t.h)}:${pad2(t.m)}</b><i data-ss>${pad2(t.s)}</i></div>
+      <span class="hud tl" aria-hidden="true">CAM 01</span><span class="hud tr" aria-hidden="true"><em></em>24/7</span><span class="hud bl" aria-hidden="true">BATUCO · CL</span><span class="hud br" aria-hidden="true">HD</span>
+    </div>
+    <p class="clock-date" data-date>${esc(t.date)}</p></div></div></section>`;
+}
+setInterval(() => {
+  const els = $$('[data-camclock]'); if (!els.length || document.hidden) return;
+  const t = clockNow();
+  els.forEach(c => { c.style.cssText += ';' + clockVars(t); $('[data-hm]', c).textContent = `${pad2(t.h)}:${pad2(t.m)}`; $('[data-ss]', c).textContent = pad2(t.s); });
+  $$('[data-date]').forEach(d => { d.textContent = t.date; });
+}, 1000);
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest?.('.ckpanel')?.querySelector('[data-camclock]'); if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = c.getBoundingClientRect(), k = v => Math.max(-1, Math.min(1, v));
+  c.style.setProperty('--x', k((e.clientX - r.left - r.width / 2) / r.width).toFixed(2));
+  c.style.setProperty('--y', k((e.clientY - r.top - r.height / 2) / r.height).toFixed(2));
+}, { passive: true });
+
 ;
 const GROUP_ORDER = ['seguridad', 'protecciones', 'tableros', 'placas', 'cables', 'conexiones', 'luces', 'herramientas', 'redes', 'taller'];
 const GROUP_BLURB = {
@@ -2688,6 +2731,7 @@ function homeHTML() {
   return `${heroHTML()}
   <div class="trust"><div class="shell">${trust.map(([i, t, s]) => `<div class="trust-item">${icon(i)}<span>${t}<small>${s}</small></span></div>`).join('')}</div></div>
   ${offerBannerHTML()}
+  ${clockHTML()}
   <section class="section mesh"><div class="shell"><div class="sec-head row rv"><div><span class="eyebrow">Catálogo</span><h2 style="margin-top:14px">Encuentra lo que<br>necesitas, rápido.</h2></div><a class="btn ghost" href="#/catalogo">Ver todo el catálogo ${icon('arrow', 'arrow')}</a></div><div class="bento">${cats}</div></div></section>
   ${packsHTML()}
   ${plannerHTML()}
@@ -2709,6 +2753,7 @@ function seguridadHTML() {
   const cams = PRODS.filter(p => p.group === 'seguridad' || /camara|sirena/.test(plain(p.name))).filter((p, i, a) => a.indexOf(p) === i).slice(0, 8);
   return `<section class="page-hero"><div class="shell"><nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><i>/</i><span>Cámaras e instalación</span></nav><h1>Cámaras e instalación<br><span class="grad-text">en Batuco.</span></h1><p class="lead" style="color:var(--on-dark-muted)">Define qué quieres vigilar y te proponemos el equipo y el montaje.</p></div></section>
   <section class="section" style="padding-bottom:20px"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Para cada espacio</span><h2>¿Dónde vas a instalar?</h2></div><div class="cards3">${ESPACIOS.map((e, i) => `<div class="info-card rv" style="--i:${i}"><span class="ci">${icon(e.icon === 'house' ? 'home' : e.icon === 'shop' ? 'shop' : 'box')}</span><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p></div>`).join('')}</div></div></section>
+  ${clockHTML()}
   ${packsHTML()}
   ${plannerHTML()}
   <section class="section"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Antes de elegir</span><h2>Tres cosas que conviene revisar</h2></div><div class="cards3">${FICHAS_SEGURIDAD.map(([t, d], i) => `<div class="info-card rv" style="--i:${i}"><span class="ci">${icon(['net', 'night', 'eye'][i])}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div></div></section>
