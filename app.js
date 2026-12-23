@@ -1459,8 +1459,8 @@ const PREGUNTAS = [
 const POLITICAS = {
   envios: {title:'Envíos y retiro', intro:'Elige la entrega que te convenga. Los detalles dependen de la comuna, las dimensiones del pedido y la disponibilidad.', sections:[
     ['Retiro en Batuco','El retiro se coordinará una vez confirmada la disponibilidad. Antes de pagar se mostrará la dirección, el horario y desde cuándo se podrá retirar el pedido.'],
-    ['Despacho a regiones','El pedido se revisa según su destino y características. La operación contempla Blue Express y CorreosChile como integraciones por confirmar. Antes del pago se informará el costo por separado y la fecha o rango estimado.'],
-    ['Seguimiento','Cuando se despache una orden real, su confirmación informará el transportista y el dato de seguimiento disponible. La cobertura de instalación de cámaras se cotiza por separado.'],
+    ['Despacho a regiones','El pedido se revisa según su destino y características. Antes del pago se informará el costo por separado y la fecha o rango estimado.'],
+    ['Seguimiento','Cuando tu pedido se despache, te informaremos el transportista y el dato de seguimiento disponible. La cobertura de instalación de cámaras se cotiza por separado.'],
   ]},
   cambios: {title:'Cambios y devoluciones', intro:'Información de referencia para la futura tienda de Cyber Chile Electric.', sections:[
     ['Garantía legal','Si un producto nuevo presenta una falla cubierta por la garantía legal, puedes ejercer los derechos aplicables de reparación, cambio o devolución en el plazo legal. SERNAC indica un plazo de seis meses para productos nuevos desde su recepción.'],
@@ -1748,7 +1748,7 @@ const MARCO_CHILE = {
     "sections": [
       [
         "Uso en el prototipo",
-        "El navegador guarda referencias y cantidades del carrito. Los formularios actuales calculan y muestran un resumen local sin enviar nombres, correos ni consultas. El reloj usa la zona America/Santiago y no solicita permiso de geolocalización. El enlace externo al mapa se abre cuando el visitante lo elige."
+        "Tu navegador guarda el carrito, tus favoritos, los productos vistos, el tema claro u oscuro, el plazo de la oferta y los datos que escribas al preparar un pedido, para no pedírtelos de nuevo. Nada de eso se envía solo: tú decides si copias o envías el resumen. No se pide tu ubicación. El enlace externo al mapa se abre cuando el visitante lo elige."
       ],
       [
         "Fines al activar la tienda",
@@ -1760,11 +1760,11 @@ const MARCO_CHILE = {
       ],
       [
         "Derechos y vigencia",
-        "La Ley 19.628 regula esta materia. Según la BCN, la Ley 21.719 entra en vigencia el 1 de diciembre de 2026 y modifica ese régimen. La política definitiva deberá ajustarse a la fecha efectiva de puesta en marcha e informar el canal para ejercer los derechos aplicables, incluidos acceso, rectificación y supresión, según corresponda."
+        "La Ley 19.628 regula esta materia. La Ley 21.719, que modifica ese régimen, rige desde el 1 de diciembre de 2026 según la BCN. La política definitiva deberá ajustarse a la fecha efectiva de puesta en marcha e informar el canal para ejercer los derechos aplicables, incluidos acceso, rectificación y supresión, según corresponda."
       ],
       [
         "Borrar tus datos de prueba",
-        "Puedes quitar los artículos del carrito o borrar los datos de este sitio desde tu navegador. Evita ingresar datos personales reales mientras revisas el prototipo."
+        "Para borrar todo lo guardado, elimina los datos de este sitio desde la configuración de tu navegador. En un equipo compartido, hazlo al terminar."
       ]
     ],
     "sources": [
@@ -1794,6 +1794,16 @@ const PACKS = [
 ];
 
 const OPINIONES = [];
+
+(() => {
+  const clp = n => '$' + n.toLocaleString('es-CL');
+  const inst = PREGUNTAS.find(q => q[0].startsWith('¿Cuánto cuesta y cuánto tarda'));
+  if (inst) inst[1] = `La mano de obra parte en ${clp(INSTALACION[0][1])} + IVA por una cámara y en ${clp(INSTALACION[2][1])} + IVA hasta ${INSTALACION[2][0]} cámaras. Equipos y cable van aparte. El valor final y el plazo dependen de alturas, distancias y canalización.`;
+  if (!OFERTA.activa) return;
+  const cond = `${OFERTA.porciento}% sobre el valor neto de los productos en tu primera compra, desde ${clp(OFERTA.minimo)} netos y con un máximo de ${clp(OFERTA.tope)}. Dura ${OFERTA.horas} horas desde tu primera visita. No incluye instalación ni despacho, y la tienda lo confirma antes del pago.`;
+  PREGUNTAS.push(['¿Cómo funciona el descuento de primera compra?', cond]);
+  MARCO_CHILE.terminos.sections.splice(2, 0, ['Descuento de primera compra', cond]);
+})();
 
 ;
 (() => {
