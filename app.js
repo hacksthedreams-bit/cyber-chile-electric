@@ -1690,6 +1690,17 @@ const MARCO_CHILE = {
 };
 
 ;
+const OFERTA = { activa: true, porciento: 5, horas: 48 };
+
+const PACKS = [
+  { id: 'exterior', nombre: 'Exterior con buena señal', texto: 'Cámara Wi-Fi móvil para el patio o la entrada, con repetidor para que la señal llegue.', items: [['6976391034020', 1], ['10307180162A15577801', 1]] },
+  { id: 'avisa', nombre: 'Ver y avisar', texto: 'Cámara exterior y sirena comunitaria con control remoto para dar la alerta.', items: [['6976391034020', 1], ['SIRENA ALARMA', 1]] },
+  { id: 'interior', nombre: 'Interior doble', texto: 'Dos cámaras IP inalámbricas para local, oficina o bodega.', items: [['745883588428', 2]] },
+];
+
+const OPINIONES = [];
+
+;
 (() => {
   'use strict';
   const SH = (rx = 50, cx = 100) => `<ellipse cx="${cx}" cy="134" rx="${rx}" ry="6" fill="#0A1F3D" opacity=".13"/>`;
@@ -2167,7 +2178,7 @@ function renderDrawer(kind) {
     const items = Cart.items;
     drawerEl.innerHTML = `<div class="drawer-head"><h2>Tu carrito</h2><button class="icon-btn" style="color:var(--text)" data-close aria-label="Cerrar">${icon('close')}</button></div>
       <div class="drawer-body">${items.length ? items.map(lineHTML).join('') : `<div class="empty-cart">${icon('cart')}<h3 style="color:var(--text)">Tu carrito está vacío</h3><p>Explora el catálogo y agrega lo que necesitas.</p><a class="btn sm" href="#/catalogo" data-close>Ver catálogo</a></div>`}</div>
-      ${items.length ? `<div class="drawer-foot"><div class="row-between"><span>Neto (${Cart.count()} u.)</span><span>${CLP(Cart.total())}</span></div><div class="row-between"><span>IVA 19%</span><span>${CLP(IVA(Cart.total()))}</span></div><div class="row-between"><span><b>Total con IVA</b></span><b>${CLP(CON_IVA(Cart.total()))}</b></div><p class="src">El despacho se informa al confirmar.</p><a class="btn block" href="#/carrito" data-close>Ir a confirmar pedido ${icon('arrow', 'arrow')}</a></div>` : ''}`;
+      ${items.length ? `<div class="drawer-foot"><div class="row-between"><span>Neto (${Cart.count()} u.)</span><span>${CLP(Cart.total())}</span></div>${discount() ? `<div class="row-between off"><span>Descuento primera compra (${OFERTA.porciento}%)</span><span>-${CLP(discount())}</span></div>` : ''}<div class="row-between"><span>IVA 19%</span><span>${CLP(IVA(neto()))}</span></div><div class="row-between"><span><b>Total con IVA</b></span><b>${CLP(CON_IVA(neto()))}</b></div><p class="src">El despacho se informa al confirmar.</p><a class="btn block" href="#/carrito" data-close>Ir a confirmar pedido ${icon('arrow', 'arrow')}</a></div>` : ''}`;
   } else {
     const link = (h, t) => `<a href="${h}" data-close style="display:block;padding:16px 4px;border-bottom:1px solid var(--line);font:700 22px var(--font-display);letter-spacing:-.02em">${t}</a>`;
     drawerEl.innerHTML = `<div class="drawer-head"><h2>Menú</h2><button class="icon-btn" style="color:var(--text)" data-close aria-label="Cerrar">${icon('close')}</button></div>
@@ -2251,6 +2262,98 @@ function bindGlobal() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+}
+
+;
+const offer = (() => {
+  if (!OFERTA.activa) return { on: () => false, end: 0 };
+  let end = +store.get('oferta', 0);
+  if (!end) { end = Date.now() + OFERTA.horas * 3600000; store.set('oferta', end); }
+  return { end, on: () => Date.now() < end };
+})();
+const discount = () => offer.on() ? Math.round(Cart.total() * OFERTA.porciento / 100) : 0;
+const neto = () => Cart.total() - discount();
+const offerUntil = () => new Date(offer.end).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const cdParts = () => { const s = Math.max(0, Math.floor((offer.end - Date.now()) / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')); };
+const countdownHTML = () => `<span class="cd" data-cd role="timer" aria-label="Tiempo restante de la oferta">${cdParts().map((v, i) => `<span><b>${v}</b><small>${['horas', 'min', 'seg'][i]}</small></span>`).join('')}</span>`;
+const offerTerms = () => `Solo para tu primera compra, sobre el valor neto de los productos. Vence el ${offerUntil()}. La tienda lo confirma antes del pago; no se cobra nada en este sitio.`;
+
+function offerBannerHTML() {
+  if (!offer.on()) return '';
+  return `<section class="section offer-wrap" data-offer><div class="shell"><div class="offer rv">
+    <div class="offer-pct" aria-hidden="true">-${OFERTA.porciento}<i>%</i></div>
+    <div class="offer-txt"><span class="eyebrow">${icon('bolt')} Oferta relámpago</span><h2>${OFERTA.porciento}% de descuento en tu primera compra</h2><p>${offerTerms()}</p></div>
+    <div class="offer-act">${countdownHTML()}<a class="btn amber" href="#/catalogo">Usar mi descuento ${icon('arrow', 'arrow')}</a></div></div></div></section>`;
+}
+function offerModal() {
+  if (!offer.on() || store.get('ofertaVista', false) || location.hash.replace(/^#\/?/, '') || $('.drawer.on, .palette.on') || !window.HTMLDialogElement) return;
+  store.set('ofertaVista', true);
+  const d = document.createElement('dialog'); d.className = 'offer-modal'; d.setAttribute('aria-labelledby', 'om-t');
+  d.innerHTML = `<button type="button" class="om-x" data-om-close aria-label="Cerrar">${icon('close')}</button><div class="om-pct" aria-hidden="true">-${OFERTA.porciento}<i>%</i></div>
+    <h2 id="om-t">Tu primera compra con descuento</h2><p>Se aplica solo en tu carrito mientras corre el tiempo.</p>${countdownHTML()}
+    <a class="btn amber block" href="#/catalogo" data-om-close>Ver productos ${icon('arrow', 'arrow')}</a><p class="om-terms">${offerTerms()}</p>`;
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-om-close]')) d.close(); });
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); d.showModal();
+}
+
+const packNet = k => k.items.reduce((n, [sku, q]) => n + BY_SKU.get(sku).price * q, 0);
+const packFree = k => k.items.every(([sku, q]) => canBuy(BY_SKU.get(sku)) && Cart.qtyOf(sku) + q <= BY_SKU.get(sku).stock);
+function packsHTML() {
+  const list = PACKS.filter(k => k.items.every(([sku]) => BY_SKU.has(sku) && canBuy(BY_SKU.get(sku))));
+  if (!list.length) return '';
+  return `<section class="section" id="packs"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Packs</span><h2>Combos listos para vigilar</h2><p class="lead">Productos que hay en tienda, agregados juntos al carrito. La instalación se cotiza aparte.</p></div>
+    <div class="cards3">${list.map((k, i) => `<article class="pack rv" style="--i:${i}">
+      <div class="pack-ph">${k.items.map(([sku, q]) => { const p = BY_SKU.get(sku); return `<a href="#/producto/${encodeURIComponent(sku)}" aria-label="${esc(p.name)}">${p.photo ? productImg(p, 720) : art(p)}${q > 1 ? `<em>×${q}</em>` : ''}</a>`; }).join('')}</div>
+      <h3>${esc(k.nombre)}</h3><p>${esc(k.texto)}</p>
+      <ul>${k.items.map(([sku, q]) => `<li>${icon('check')}<span>${q} × ${esc(BY_SKU.get(sku).name)}</span></li>`).join('')}</ul>
+      <div class="pack-price"><b>${CLP(packNet(k))}</b><span>+ IVA · ${CLP(CON_IVA(packNet(k)))} con IVA</span></div>
+      <button class="btn block" type="button" data-pack="${k.id}">${icon('cart')} Agregar pack</button></article>`).join('')}</div>
+    <p class="src" style="margin-top:18px">¿Necesitas 4 cámaras o más con grabador? <a class="pack-link" href="#/cotizar">Pide una cotización a medida</a>.</p></div></section>`;
+}
+
+const stars = n => `<span class="stars" role="img" aria-label="${n} de 5 estrellas">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+const reviewCards = () => `<div class="cards3">${OPINIONES.map((o, i) => `<figure class="review rv" style="--i:${i % 3}">${stars(o.estrellas)}<blockquote>${esc(o.texto)}</blockquote><figcaption><b>${esc(o.nombre)}</b> ${esc(o.lugar || '')}</figcaption></figure>`).join('')}</div>`;
+function reviewsSectionHTML() {
+  return `<section class="section" style="padding-top:0"><div class="shell"><div class="sec-head row rv"><div><span class="eyebrow">Opiniones</span><h2 style="margin-top:14px">${OPINIONES.length ? 'Lo que dicen nuestros clientes' : '¿Ya compraste con nosotros?'}</h2></div><a class="btn ghost" href="#/opiniones">Dejar mi opinión ${icon('arrow', 'arrow')}</a></div>
+    ${OPINIONES.length ? reviewCards() : '<p class="lead rv">Cuéntanos cómo te fue. Publicamos solo opiniones reales de clientes, con su permiso.</p>'}</div></section>`;
+}
+function reviewsPageHTML() {
+  return `${hdr('Opiniones', [['Opiniones']], 'Experiencias reales de quienes compraron o instalaron con nosotros.')}
+  <div class="shell pad" style="display:grid;gap:28px">${OPINIONES.length ? reviewCards() : ''}
+    <form class="card" id="review" novalidate style="max-width:720px;width:100%;margin-inline:auto"><h2>Deja tu opinión</h2><div class="form-grid">
+      <fieldset class="field full rate"><legend>Tu nota</legend><div>${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="estrellas" id="st${n}" value="${n}"><label for="st${n}" title="${n} de 5"><span class="sr-only">${n} de 5</span>★</label>`).join('')}</div></fieldset>
+      <div class="field"><label for="r-n">Nombre</label><input class="input" id="r-n" name="nombre" autocomplete="name"></div>
+      <div class="field"><label for="r-l">Comuna <small>(opcional)</small></label><input class="input" id="r-l" name="lugar"></div>
+      <div class="field full"><label for="r-t">Tu experiencia</label><textarea class="input" id="r-t" name="texto" rows="4"></textarea></div>
+      <label class="field full check"><input type="checkbox" name="permiso" value="si"> <span>Autorizo publicar mi nombre y mi opinión en el sitio.</span></label></div>
+      <p class="src" id="r-err" role="alert" style="color:var(--red);margin-top:12px" hidden></p>
+      <button class="btn block" type="submit" style="margin-top:18px">Preparar mi opinión ${icon('arrow', 'arrow')}</button></form></div>`;
+}
+function bindReview(root) {
+  const f = $('#review', root); if (!f) return;
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(f)), err = $('#r-err', f);
+    const bad = !d.estrellas ? 'Elige una nota.' : !d.nombre.trim() ? 'Escribe tu nombre.' : d.texto.trim().length < 10 ? 'Cuéntanos un poco más.' : '';
+    if (bad) { err.textContent = bad; err.hidden = false; return; }
+    const text = `Opinión para Cyber Chile Electric\n\nNota: ${d.estrellas}/5\n${d.texto.trim()}\n\nNombre: ${d.nombre.trim()}${d.lugar.trim() ? ' · ' + d.lugar.trim() : ''}\nAutoriza publicarla: ${d.permiso ? 'sí' : 'no'}`;
+    f.outerHTML = `<div class="card ok-box"><h2 style="margin:0">Gracias, tu opinión está lista</h2><p class="lead">Envíala a la tienda para que la revise y la publique.</p><pre class="summary" id="sumtxt">${esc(text)}</pre>${sendButtons(text, 'Opinión Cyber Chile Electric')}</div>`;
+  });
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pack]'); if (!b) return;
+  const k = PACKS.find(x => x.id === b.dataset.pack); if (!k) return;
+  if (!packFree(k)) { toast('No queda stock suficiente para otro pack igual', ['Ver carrito', '#/carrito']); return; }
+  k.items.forEach(([sku, q]) => Cart.add(sku, q));
+  openDrawer('cart');
+});
+if (offer.on()) {
+  const tick = setInterval(() => {
+    if (!offer.on()) { clearInterval(tick); $$('[data-offer], .offer-modal').forEach(x => x.remove()); Cart.subs.forEach(f => f()); return; }
+    const v = cdParts(); $$('[data-cd]').forEach(c => $$('b', c).forEach((b, i) => { b.textContent = v[i]; }));
+  }, 1000);
+  setTimeout(offerModal, 4500);
 }
 
 ;
@@ -2410,13 +2513,16 @@ function homeHTML() {
   const mq = brands.map(b => `<a href="#/catalogo?b=${encodeURIComponent(b)}"><span>${esc(b)}</span></a>`).join('');
   return `${heroHTML()}
   <div class="trust"><div class="shell">${trust.map(([i, t, s]) => `<div class="trust-item">${icon(i)}<span>${t}<small>${s}</small></span></div>`).join('')}</div></div>
+  ${offerBannerHTML()}
   <section class="section mesh"><div class="shell"><div class="sec-head row rv"><div><span class="eyebrow">Catálogo</span><h2 style="margin-top:14px">Encuentra lo que<br>necesitas, rápido.</h2></div><a class="btn ghost" href="#/catalogo">Ver todo el catálogo ${icon('arrow', 'arrow')}</a></div><div class="bento">${cats}</div></div></section>
+  ${packsHTML()}
   ${plannerHTML()}
   <section class="section band" style="padding-bottom:20px"><div class="shell"><div class="sec-head row rv"><div><span class="eyebrow">Destacados</span><h2 style="margin-top:14px">Listos para llevar</h2></div><div class="rail-ctl"><button type="button" data-rail="-1" aria-label="Anterior">${icon('left')}</button><button type="button" data-rail="1" aria-label="Siguiente">${icon('right')}</button></div></div><div class="rail" id="rail">${feat.map((p, i) => card(p, i)).join('')}</div></div></section>
   <section class="section"><div class="shell split"><div class="photo rv left"><img data-parallax src="${asset('alero-1200.webp')}" alt="Cámara de seguridad instalada bajo un alero frente a una bodega" loading="lazy" decoding="async"><span class="tag"><i></i>Instalación de cámaras en Batuco</span></div>
     <div class="rv right" style="--i:2"><span class="eyebrow">Cámaras e instalación</span><h2 style="font-size:clamp(30px,4.2vw,50px);margin:14px 0 14px">De la idea a la imagen en tu celular.</h2><p class="lead">Un proceso simple, pensado para que no tengas que ser experto.</p>
       <ol class="steps">${steps.map(([t, d]) => `<li><div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol></div></div></section>
   <section class="section" style="padding-top:0"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Proyectos</span><h2>Empieza por lo que vas a hacer</h2></div><div class="proj">${PROYECTOS.map((p, i) => `<a class="proj-card rv" style="--i:${i}" href="#/catalogo?g=${p.groups[0]}"><span class="n">0${i + 1}</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><span class="tags">${p.groups.map(g => `<span class="tag">${esc(CATEGORIAS[g])}</span>`).join('')}</span></a>`).join('')}</div></div></section>
+  ${reviewsSectionHTML()}
   <div class="brands"><small>Marcas en nuestro catálogo</small><div class="marquee-mask"><div class="marquee">${mq}${mq}</div></div></div>
   <section class="section"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Preguntas frecuentes</span><h2>Lo que más nos preguntan</h2></div>${faqHTML(6)}<p style="margin-top:20px"><a class="btn ghost sm" href="#/preguntas">Ver todas las preguntas</a></p></div></section>
   <section class="section" style="padding-top:0"><div class="shell"><div class="cta-band rv zoom"><div><h2>¿Tienes un proyecto en mente?</h2><p>Cuéntanos qué quieres lograr y te respondemos con una propuesta clara.</p></div><div class="acts"><a class="btn white" href="#/cotizar">Pedir asesoría ${icon('arrow', 'arrow')}</a><a class="btn ghost-dark" href="#/contacto">Cómo llegar</a></div></div></div></section>`;
@@ -2429,6 +2535,7 @@ function seguridadHTML() {
   const cams = PRODS.filter(p => p.group === 'seguridad' || /camara|sirena/.test(plain(p.name))).filter((p, i, a) => a.indexOf(p) === i).slice(0, 8);
   return `<section class="page-hero"><div class="shell"><nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a><i>/</i><span>Cámaras e instalación</span></nav><h1>Cámaras e instalación<br><span class="grad-text">en Batuco.</span></h1><p class="lead" style="color:var(--on-dark-muted)">Define qué quieres vigilar y te proponemos el equipo y el montaje.</p></div></section>
   <section class="section" style="padding-bottom:20px"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Para cada espacio</span><h2>¿Dónde vas a instalar?</h2></div><div class="cards3">${ESPACIOS.map((e, i) => `<div class="info-card rv" style="--i:${i}"><span class="ci">${icon(e.icon === 'house' ? 'home' : e.icon === 'shop' ? 'shop' : 'box')}</span><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p></div>`).join('')}</div></div></section>
+  ${packsHTML()}
   ${plannerHTML()}
   <section class="section"><div class="shell"><div class="sec-head rv"><span class="eyebrow">Antes de elegir</span><h2>Tres cosas que conviene revisar</h2></div><div class="cards3">${FICHAS_SEGURIDAD.map(([t, d], i) => `<div class="info-card rv" style="--i:${i}"><span class="ci">${icon(['net', 'night', 'eye'][i])}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div></div></section>
   <section class="section" style="padding-top:0"><div class="shell"><div class="sec-head row rv"><div><span class="eyebrow">En catálogo</span><h2 style="margin-top:14px">Cámaras y accesorios</h2></div><a class="btn ghost" href="#/catalogo?g=seguridad">Ver todas ${icon('arrow', 'arrow')}</a></div><div class="grid-products">${cams.map((p, i) => card(p, i)).join('')}</div></div></section>
@@ -2564,13 +2671,13 @@ function bindProduct(root, sku) {
 const ORDER = store.get('order', { nombre: '', correo: '', telefono: '', entrega: 'retiro', comuna: '', region: '', nota: '' });
 function orderText(o) {
   const lines = Cart.items.map(i => { const p = BY_SKU.get(i.sku); return `• ${i.qty} × ${p.name} (SKU ${p.sku}) — ${CLP(p.price * i.qty)}`; });
-  return `Pedido para Cyber Chile Electric\n\n${lines.join('\n')}\n\nNeto: ${CLP(Cart.total())}\nIVA 19%: ${CLP(IVA(Cart.total()))}\nTotal: ${CLP(CON_IVA(Cart.total()))} (sin despacho)\nEntrega: ${o.entrega === 'retiro' ? 'Retiro en Batuco' : `Despacho a ${o.comuna}${o.region ? ', ' + o.region : ''}`}\n\nNombre: ${o.nombre}\nCorreo: ${o.correo}\nTeléfono: ${o.telefono || '—'}${o.nota ? `\nNota: ${o.nota}` : ''}`;
+  return `Pedido para Cyber Chile Electric\n\n${lines.join('\n')}\n\nNeto: ${CLP(Cart.total())}${discount() ? `\nDescuento primera compra ${OFERTA.porciento}% (vence ${offerUntil()}): -${CLP(discount())}` : ''}\nIVA 19%: ${CLP(IVA(neto()))}\nTotal: ${CLP(CON_IVA(neto()))} (sin despacho)\nEntrega: ${o.entrega === 'retiro' ? 'Retiro en Batuco' : `Despacho a ${o.comuna}${o.region ? ', ' + o.region : ''}`}\n\nNombre: ${o.nombre}\nCorreo: ${o.correo}\nTeléfono: ${o.telefono || '—'}${o.nota ? `\nNota: ${o.nota}` : ''}`;
 }
 function sendButtons(text, subject) {
   const wa = waLink(text), mail = CT.correo ? `mailto:${CT.correo}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` : '';
   return `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" type="button" data-copy="#sumtxt">${icon('copy')} Copiar resumen</button>${wa ? `<a class="btn amber" href="${wa}" target="_blank" rel="noopener noreferrer">${icon('wa')} Enviar por WhatsApp</a>` : ''}${mail ? `<a class="btn ghost" href="${mail}">${icon('mail')} Enviar por correo</a>` : ''}</div>${wa || mail ? '' : `<p class="src" style="max-width:52ch">Aún no hay un canal de recepción conectado, así que nada se envía solo. Copia el resumen y envíalo a la tienda.</p>`}`;
 }
-const sumRows = () => `<div class="sum-row"><span>Neto</span><span>${CLP(Cart.total())}</span></div><div class="sum-row"><span>IVA 19%</span><span>${CLP(IVA(Cart.total()))}</span></div><div class="sum-row"><span>Despacho</span><span>Se informa antes de pagar</span></div><div class="sum-row total"><span>Total con IVA</span><span>${CLP(CON_IVA(Cart.total()))}</span></div>`;
+const sumRows = () => `<div class="sum-row"><span>Neto</span><span>${CLP(Cart.total())}</span></div>${discount() ? `<div class="sum-row off"><span>Descuento primera compra (${OFERTA.porciento}%)</span><span>-${CLP(discount())}</span></div>` : ''}<div class="sum-row"><span>IVA 19%</span><span>${CLP(IVA(neto()))}</span></div><div class="sum-row"><span>Despacho</span><span>Se informa antes de pagar</span></div><div class="sum-row total"><span>Total con IVA</span><span>${CLP(CON_IVA(neto()))}</span></div>`;
 
 function printQuote() {
   if (!Cart.items.length) return;
@@ -2584,7 +2691,7 @@ function printQuote() {
   el.innerHTML = `<div class="ps-head"><img src="${$('.brand .emblem').src}" alt=""><img class="n" src="${$('.brand .name').src}" alt="Cyber Chile Electric"><span>Cotización referencial<br>${new Date().toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })}</span></div>
     <p>${esc(shop)}</p>${who ? `<p><b>Cliente:</b> ${esc(who)}</p>` : ''}
     <table><thead><tr><th>N.º</th><th>Producto</th><th>Cant.</th><th>Unitario neto</th><th>Total neto</th></tr></thead><tbody>${rows}</tbody></table>
-    <table class="ps-tot"><tbody><tr><td>Neto</td><td>${CLP(Cart.total())}</td></tr><tr><td>IVA 19%</td><td>${CLP(IVA(Cart.total()))}</td></tr><tr><td><b>Total</b></td><td><b>${CLP(CON_IVA(Cart.total()))}</b></td></tr></tbody></table>
+    <table class="ps-tot"><tbody><tr><td>Neto</td><td>${CLP(Cart.total())}</td></tr>${discount() ? `<tr><td>Descuento primera compra ${OFERTA.porciento}%</td><td>-${CLP(discount())}</td></tr>` : ''}<tr><td>IVA 19%</td><td>${CLP(IVA(neto()))}</td></tr><tr><td><b>Total</b></td><td><b>${CLP(CON_IVA(neto()))}</b></td></tr></tbody></table>
     <p class="ps-note">Precios y disponibilidad sujetos a confirmación de la tienda. No incluye despacho ni instalación. Este documento no es boleta ni factura.</p>`;
   Promise.all($$('img', el).map(im => im.decode().catch(() => {}))).then(() => window.print());
 }
@@ -2694,7 +2801,7 @@ function notFoundHTML() { return `<div class="shell notfound"><b>404</b><h1 styl
 
 ;
 let cleanup = [];
-const TITLES = { '': 'Cámaras y ferretería eléctrica', seguridad: 'Cámaras e instalación', catalogo: 'Ferretería eléctrica', carrito: 'Tu pedido', cotizar: 'Pide tu asesoría', nosotros: 'Quiénes somos', contacto: 'Contacto y ubicación', preguntas: 'Preguntas frecuentes', envios: 'Envíos y retiro', cambios: 'Cambios y devoluciones', terminos: 'Términos de compra', privacidad: 'Privacidad' };
+const TITLES = { opiniones: 'Opiniones', '': 'Cámaras y ferretería eléctrica', seguridad: 'Cámaras e instalación', catalogo: 'Ferretería eléctrica', carrito: 'Tu pedido', cotizar: 'Pide tu asesoría', nosotros: 'Quiénes somos', contacto: 'Contacto y ubicación', preguntas: 'Preguntas frecuentes', envios: 'Envíos y retiro', cambios: 'Cambios y devoluciones', terminos: 'Términos de compra', privacidad: 'Privacidad' };
 
 function render() {
   const firstRender = !render.first;
@@ -2717,6 +2824,7 @@ function render() {
     case 'cotizar': html = quoteHTML(q); after = r => bindQuote(r); break;
     case 'nosotros': html = aboutHTML(); break;
     case 'contacto': html = contactHTML(); break;
+    case 'opiniones': html = reviewsPageHTML(); after = r => bindReview(r); break;
     case 'preguntas': html = faqPage(); break;
     case 'envios': case 'cambios': case 'terminos': case 'privacidad': html = policyHTML(name); break;
     default: html = notFoundHTML();
@@ -2726,7 +2834,7 @@ function render() {
   document.title = `${p ? p.name : (TITLES[name] ?? 'Página no encontrada')} · Cyber Chile Electric`;
   $$('.primary a').forEach(a => { const h = a.getAttribute('href').slice(2); a.toggleAttribute('aria-current', (h && name === h) || (h === 'catalogo' && name === 'producto')); if (a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); });
   splitAll(main); after(main); reveal(main); countUp(main);
-  closeAll();
+  closeAll(); $('.offer-modal')?.close();
   render.first = true;
   if (!firstRender) { scrollTo({ top: 0, behavior: 'instant' }); main.parentElement.focus({ preventScroll: true }); }
   const ann = $('#anuncio'); if (ann) ann.textContent = document.title;
