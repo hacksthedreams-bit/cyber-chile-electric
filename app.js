@@ -2740,7 +2740,9 @@ const canVT = 'startViewTransition' in document && !reduceMotion;
 function navigate() {
   if (canVT && render.first) {
     const root = document.documentElement; root.classList.add('vt');
-    document.startViewTransition(() => { render(); }).finished.finally(() => root.classList.remove('vt'));
+    const vt = document.startViewTransition(() => { render(); });
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {}).finally(() => root.classList.remove('vt'));
   } else render();
 }
 function boot() {
