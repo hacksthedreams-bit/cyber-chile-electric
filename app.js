@@ -1928,6 +1928,7 @@ const IC = {
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   night: '<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/><path d="M16 4v3M14.500 5.500h3"/>',
   play: '<path d="M8 5v14l11-7z"/>',
+  heart: '<path d="M12 20s-8-4.6-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.400 12 20 12 20z"/>',
 };
 const icon = (n, cls = '') => `<svg viewBox="0 0 24 24" ${cls ? `class="${cls}"` : ''} aria-hidden="true">${IC[n] || ''}</svg>`;
 const GROUP_ICON = { protecciones: 'bolt', cables: 'cable', placas: 'plug', tableros: 'panel', conexiones: 'box', luces: 'light', herramientas: 'wrench', seguridad: 'cam', redes: 'net', taller: 'fix' };
@@ -2091,6 +2092,7 @@ function card(p, i = 0) {
   const price = p.ask || !p.price ? '<span class="price">Consultar<small>Precio según modelo</small></span>' : `<span class="price">${CLP(p.price)}<small>+ IVA · por ${esc(p.unit || 'unidad')}</small></span>`;
   return `<article class="pc rv" style="--i:${Math.min(i % 8, 7)}" data-sku="${esc(p.sku)}">
     <div class="pc-media">${media}
+      ${favBtn(p)}
       <div class="badges">${p.brand ? `<span class="badge">${esc(p.brand)}</span>` : ''}${st === 'low' ? `<span class="badge low">${stockText(p)}</span>` : ''}${st === 'out' ? '<span class="badge out">Sin stock</span>' : ''}</div>
       ${p.serie ? '<span class="ref">Foto referencial</span>' : p.photo ? '' : '<span class="ref">Ilustración referencial</span>'}
     </div>
@@ -2178,11 +2180,11 @@ function renderDrawer(kind) {
     const items = Cart.items;
     drawerEl.innerHTML = `<div class="drawer-head"><h2>Tu carrito</h2><button class="icon-btn" style="color:var(--text)" data-close aria-label="Cerrar">${icon('close')}</button></div>
       <div class="drawer-body">${items.length ? items.map(lineHTML).join('') : `<div class="empty-cart">${icon('cart')}<h3 style="color:var(--text)">Tu carrito está vacío</h3><p>Explora el catálogo y agrega lo que necesitas.</p><a class="btn sm" href="#/catalogo" data-close>Ver catálogo</a></div>`}</div>
-      ${items.length ? `<div class="drawer-foot"><div class="row-between"><span>Neto (${Cart.count()} u.)</span><span>${CLP(Cart.total())}</span></div>${discount() ? `<div class="row-between off"><span>Descuento primera compra (${OFERTA.porciento}%)</span><span>-${CLP(discount())}</span></div>` : ''}<div class="row-between"><span>IVA 19%</span><span>${CLP(IVA(neto()))}</span></div><div class="row-between"><span><b>Total con IVA</b></span><b>${CLP(CON_IVA(neto()))}</b></div><p class="src">El despacho se informa al confirmar.</p><a class="btn block" href="#/carrito" data-close>Ir a confirmar pedido ${icon('arrow', 'arrow')}</a></div>` : ''}`;
+      ${items.length ? `<div class="drawer-foot"><div class="row-between"><span>Neto (${Cart.count()} u.)</span><span>${CLP(Cart.total())}</span></div>${discount() ? `<div class="row-between off"><span>Descuento primera compra (${OFERTA.porciento}%)</span><span>-${CLP(discount())}</span></div>` : ''}<div class="row-between"><span>IVA 19%</span><span>${CLP(IVA(neto()))}</span></div><div class="row-between"><span><b>Total con IVA</b></span><b>${CLP(CON_IVA(neto()))}</b></div>${offerNoteHTML()}<p class="src">El despacho se informa al confirmar.</p><a class="btn block" href="#/carrito" data-close>Ir a confirmar pedido ${icon('arrow', 'arrow')}</a></div>` : ''}`;
   } else {
     const link = (h, t) => `<a href="${h}" data-close style="display:block;padding:16px 4px;border-bottom:1px solid var(--line);font:700 22px var(--font-display);letter-spacing:-.02em">${t}</a>`;
     drawerEl.innerHTML = `<div class="drawer-head"><h2>Menú</h2><button class="icon-btn" style="color:var(--text)" data-close aria-label="Cerrar">${icon('close')}</button></div>
-      <div class="drawer-body">${link('#/', 'Inicio')}${link('#/seguridad', 'Cámaras e instalación')}${link('#/catalogo', 'Ferretería eléctrica')}${link('#/nosotros', 'Quiénes somos')}${link('#/contacto', 'Contacto')}${link('#/preguntas', 'Preguntas frecuentes')}</div>
+      <div class="drawer-body">${link('#/', 'Inicio')}${link('#/seguridad', 'Cámaras e instalación')}${link('#/catalogo', 'Ferretería eléctrica')}${link('#/packs', 'Packs de cámaras')}${link('#/favoritos', 'Mis favoritos')}${link('#/nosotros', 'Quiénes somos')}${link('#/contacto', 'Contacto')}${link('#/preguntas', 'Preguntas frecuentes')}</div>
       <div class="drawer-foot"><a class="btn block" href="#/cotizar" data-close>Pedir asesoría</a><button class="btn ghost block" type="button" data-toggle-theme>Cambiar tema claro / oscuro</button></div>`;
   }
 }
@@ -2351,10 +2353,34 @@ document.addEventListener('click', e => {
 if (offer.on()) {
   const tick = setInterval(() => {
     if (!offer.on()) { clearInterval(tick); $$('[data-offer], .offer-modal').forEach(x => x.remove()); Cart.subs.forEach(f => f()); return; }
-    const v = cdParts(); $$('[data-cd]').forEach(c => $$('b', c).forEach((b, i) => { b.textContent = v[i]; }));
+    const v = cdParts(); $$('[data-cdt]').forEach(c => { c.textContent = v.join(':'); }); $$('[data-cd]').forEach(c => $$('b', c).forEach((b, i) => { b.textContent = v[i]; }));
   }, 1000);
   setTimeout(offerModal, 4500);
 }
+
+const offerNoteHTML = () => offer.on() ? `<p class="offer-note" data-offer>${icon('clock')}<span>Tu ${OFERTA.porciento}% de primera compra vence en <b data-cdt>${cdParts().join(':')}</b></span></p>` : '';
+
+const Favs = {
+  list: (() => { const raw = store.get('favs', []); return Array.isArray(raw) ? raw.filter(s => BY_SKU.has(s)) : []; })(),
+  has(sku) { return this.list.includes(sku); },
+  toggle(sku) { this.list = this.has(sku) ? this.list.filter(s => s !== sku) : [sku, ...this.list]; store.set('favs', this.list); return this.has(sku); },
+};
+const favBtn = (p, cls = 'fav') => `<button type="button" class="${cls}" data-fav="${esc(p.sku)}" aria-pressed="${Favs.has(p.sku)}" aria-label="Guardar en favoritos: ${esc(p.name)}">${icon('heart')}</button>`;
+function favsPageHTML() {
+  const list = Favs.list.map(s => BY_SKU.get(s));
+  return `${hdr('Mis favoritos', [['Favoritos']], 'Se guardan solo en este navegador.')}<div class="shell pad">${list.length
+    ? `<div class="grid-products">${list.map((p, i) => card(p, i)).join('')}</div>`
+    : `<div class="empty">${icon('heart')}<h3>Aún no guardas productos</h3><p>Toca el corazón en un producto para encontrarlo después.</p><a class="btn" href="#/catalogo">Ir al catálogo</a></div>`}</div>`;
+}
+const packsPageHTML = () => `${hdr('Packs de cámaras', [['Packs']], 'Combos con los productos que hay en tienda.')}${offerBannerHTML()}${packsHTML()}`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fav]'); if (!b) return;
+  e.preventDefault();
+  const sku = b.dataset.fav, on = Favs.toggle(sku);
+  $$('[data-fav]').filter(x => x.dataset.fav === sku).forEach(x => x.setAttribute('aria-pressed', on));
+  toast(on ? 'Guardado en favoritos' : 'Quitado de favoritos', on ? ['Ver favoritos', '#/favoritos'] : null);
+  if (!on && document.body.dataset.page === 'favoritos') render();
+});
 
 ;
 const GROUP_ORDER = ['seguridad', 'protecciones', 'tableros', 'placas', 'cables', 'conexiones', 'luces', 'herramientas', 'redes', 'taller'];
@@ -2720,7 +2746,7 @@ function cartHTML() {
       <div class="field full"><label for="o-no">Nota <small>(opcional)</small></label><textarea class="input" id="o-no" name="nota">${esc(o.nota)}</textarea></div></div>
       <p class="src" id="o-err" role="alert" style="color:var(--red);margin-top:12px" hidden></p>
       <button class="btn block" type="submit" style="margin-top:20px">Preparar pedido ${icon('arrow', 'arrow')}</button></form></div>
-    <aside class="card sticky"><h2>Resumen</h2><div id="sumbox">${sumRows()}</div>
+    <aside class="card sticky"><h2>Resumen</h2><div id="sumbox">${sumRows()}</div>${offerNoteHTML()}
       <button class="btn ghost sm block" type="button" data-print style="margin-top:14px">${icon('download')} Imprimir o guardar PDF</button>
       <p class="src" style="margin-top:14px">En esta etapa el pedido se coordina con la tienda; no se cobra nada en el sitio.</p><button class="btn ghost sm block" type="button" id="empty-cart" style="margin-top:14px">Vaciar carrito</button></aside></div></div>`;
 }
@@ -2801,7 +2827,7 @@ function notFoundHTML() { return `<div class="shell notfound"><b>404</b><h1 styl
 
 ;
 let cleanup = [];
-const TITLES = { opiniones: 'Opiniones', '': 'Cámaras y ferretería eléctrica', seguridad: 'Cámaras e instalación', catalogo: 'Ferretería eléctrica', carrito: 'Tu pedido', cotizar: 'Pide tu asesoría', nosotros: 'Quiénes somos', contacto: 'Contacto y ubicación', preguntas: 'Preguntas frecuentes', envios: 'Envíos y retiro', cambios: 'Cambios y devoluciones', terminos: 'Términos de compra', privacidad: 'Privacidad' };
+const TITLES = { opiniones: 'Opiniones', favoritos: 'Mis favoritos', packs: 'Packs de cámaras', '': 'Cámaras y ferretería eléctrica', seguridad: 'Cámaras e instalación', catalogo: 'Ferretería eléctrica', carrito: 'Tu pedido', cotizar: 'Pide tu asesoría', nosotros: 'Quiénes somos', contacto: 'Contacto y ubicación', preguntas: 'Preguntas frecuentes', envios: 'Envíos y retiro', cambios: 'Cambios y devoluciones', terminos: 'Términos de compra', privacidad: 'Privacidad' };
 
 function render() {
   const firstRender = !render.first;
@@ -2824,6 +2850,8 @@ function render() {
     case 'cotizar': html = quoteHTML(q); after = r => bindQuote(r); break;
     case 'nosotros': html = aboutHTML(); break;
     case 'contacto': html = contactHTML(); break;
+    case 'favoritos': html = favsPageHTML(); break;
+    case 'packs': html = packsPageHTML(); break;
     case 'opiniones': html = reviewsPageHTML(); after = r => bindReview(r); break;
     case 'preguntas': html = faqPage(); break;
     case 'envios': case 'cambios': case 'terminos': case 'privacidad': html = policyHTML(name); break;
