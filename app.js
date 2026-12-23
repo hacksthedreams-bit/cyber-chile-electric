@@ -2406,7 +2406,10 @@ function offerModal() {
   document.body.append(d); d.showModal();
 }
 
-const packCams = k => k.items.reduce((n, [sku, q]) => n + (BY_SKU.get(sku).group === 'seguridad' && /camara/.test(plain(BY_SKU.get(sku).name)) ? q : 0), 0) || 1;
+const isCam = p => !!p && p.group === 'seguridad' && /^camara/.test(plain(p.name));
+const packCams = k => k.items.reduce((n, [sku, q]) => n + (isCam(BY_SKU.get(sku)) ? q : 0), 0) || 1;
+const installOfferHTML = (n, href) => n ? `<div class="inst-offer">${icon('shield')}<div><b>¿${n > 1 ? 'Las' : 'La'} quieres instalada${n > 1 ? 's' : ''}?</b><span>${installFor(n) ? `Instalación de ${n} cámara${n > 1 ? 's' : ''} desde ${CLP(installFor(n))} + IVA` : 'Más de 8 cámaras se cotiza en terreno'}</span><a href="${href}">Pedir instalación →</a></div></div>` : '';
+const cartInstallHTML = () => installOfferHTML(Cart.items.reduce((n, x) => { return n + (isCam(BY_SKU.get(x.sku)) ? x.qty : 0); }, 0), '#/cotizar?inst=carrito');
 const packNet = k => k.items.reduce((n, [sku, q]) => n + BY_SKU.get(sku).price * q, 0);
 const packFree = k => k.items.every(([sku, q]) => canBuy(BY_SKU.get(sku)) && Cart.qtyOf(sku) + q <= BY_SKU.get(sku).stock);
 function packsHTML() {
@@ -2810,6 +2813,7 @@ function productHTML(sku) {
       <div class="p-price">${p.ask || !p.price ? '<b>Consultar</b><span>precio según modelo</span>' : `<b>${CLP(p.price)}</b><span>+ IVA${porUnidad(p.unit)}</span><span class="con-iva">${CLP(CON_IVA(p.price))} con IVA</span>`}</div>
       <div class="stock ${st}"><i></i>${stockText(p)}</div>${p.stock > 0 ? `<div class="meter ${st === 'low' ? 'low' : ''}"><span style="--w:${Math.min(100, p.stock * 4)}%"></span></div>` : ''}
       <p class="p-desc">${esc(p.desc)}</p>
+      ${isCam(p) ? installOfferHTML(1, `#/cotizar?inst=${encodeURIComponent(p.sku)}`) : ''}
       ${p.needsModel ? `<div class="notice">${icon('warn')}<span><b>Confirma el modelo.</b> Antes de comprar, verifica que este producto sea compatible con tu instalación. Si tienes dudas, te asesoramos.</span></div>` : ''}
       ${canBuy(p) ? `<div class="buy"><div class="qty" role="group" aria-label="Cantidad"><button type="button" id="qm" aria-label="Menos">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="Más">+</button></div><button class="btn" style="flex:1" type="button" data-add="${esc(p.sku)}">${icon('cart')} Agregar al carrito</button></div>`
         : `<div class="buy"><a class="btn" style="flex:1" href="#/cotizar?sku=${encodeURIComponent(p.sku)}">${icon('mail')} ${p.stock <= 0 ? 'Consultar disponibilidad' : 'Consultar precio'}</a></div>`}
@@ -2890,13 +2894,13 @@ function cartHTML() {
       <div class="field full"><label for="o-no">Nota <small>(opcional)</small></label><textarea class="input" id="o-no" name="nota">${esc(o.nota)}</textarea></div></div>
       <p class="src" id="o-err" role="alert" style="color:var(--red);margin-top:12px" hidden></p>
       <button class="btn block" type="submit" style="margin-top:20px">Preparar pedido ${icon('arrow', 'arrow')}</button></form></div>
-    <aside class="card sticky"><h2>Resumen</h2><div id="sumbox">${sumRows()}${offerNoteHTML()}</div>
+    <aside class="card sticky"><h2>Resumen</h2><div id="sumbox">${sumRows()}${offerNoteHTML()}${cartInstallHTML()}</div>
       <button class="btn ghost sm block" type="button" data-print style="margin-top:14px">${icon('download')} Imprimir o guardar PDF</button>
       <button class="btn ghost sm block" type="button" data-share-cart style="margin-top:10px">${icon('copy')} Copiar enlace de este carrito</button><p class="src" style="margin-top:14px">En esta etapa el pedido se coordina con la tienda; no se cobra nada en el sitio.</p><button class="btn ghost sm block" type="button" id="empty-cart" style="margin-top:14px">Vaciar carrito</button></aside></div></div>`;
 }
 function bindCart(root) {
   const f = $('#order', root); if (!f) return () => {};
-  const refresh = () => { if (!Cart.items.length) { render(); return; } $('#clines', root).innerHTML = Cart.items.map(lineHTML).join(''); $('#sumbox', root).innerHTML = sumRows() + offerNoteHTML(); };
+  const refresh = () => { if (!Cart.items.length) { render(); return; } $('#clines', root).innerHTML = Cart.items.map(lineHTML).join(''); $('#sumbox', root).innerHTML = sumRows() + offerNoteHTML() + cartInstallHTML(); };
   Cart.subs.add(refresh);
   $('[data-print]', root).addEventListener('click', printQuote);
   $('#empty-cart', root).addEventListener('click', () => { Cart.clear(); });
@@ -2916,7 +2920,9 @@ function quoteHTML(q) {
   const sku = q.get('sku'), p = sku && BY_SKU.get(sku);
   const plan = q.get('plan') ? store.get('plan', '') : '';
   const pk = PACKS.find(k => k.id === q.get('pack'));
-  const pre = pk ? `Hola, quiero el pack "${pk.nombre}" con instalación (desde ${CLP(packNet(pk) + installFor(packCams(pk)))} + IVA).` : p ? `Hola, quiero consultar por: ${p.name} (SKU ${p.sku}).` : plan ? `${plan}\n\nQuiero que me ayuden a ajustar este plan a mi espacio.` : '';
+  const inst = q.get('inst');
+  const cams = inst === 'carrito' ? Cart.items.map(x => BY_SKU.get(x.sku)).filter(isCam) : [BY_SKU.get(inst)].filter(isCam);
+  const pre = cams.length ? `Hola, quiero instalar: ${cams.map(c => `${c.name} (SKU ${c.sku})`).join(', ')}.` : pk ? `Hola, quiero el pack "${pk.nombre}" con instalación (desde ${CLP(packNet(pk) + installFor(packCams(pk)))} + IVA).` : p ? `Hola, quiero consultar por: ${p.name} (SKU ${p.sku}).` : plan ? `${plan}\n\nQuiero que me ayuden a ajustar este plan a mi espacio.` : '';
   return `${hdr('Pide tu <span class="grad-text">asesoría</span>', [['Asesoría']], 'Cuéntanos qué necesitas y te respondemos con una propuesta clara.')}
   <div class="shell pad"><div class="contact-grid"><div style="display:grid;gap:22px;align-content:start">${installHTML()}<div class="card"><h2>Qué conviene contarnos</h2>
     ${[['Dónde es', 'Comuna y tipo de recinto: casa, local o bodega.'], ['Qué quieres ver o hacer', 'Accesos, patio, caja, bodega… o el trabajo eléctrico que necesitas.'], ['Qué ya tienes', 'Equipos, grabador o cableado existentes.']].map(([t, d]) => `<div class="cfact">${icon('check')}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></div>
