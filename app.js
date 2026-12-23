@@ -2383,6 +2383,27 @@ document.addEventListener('click', e => {
   if (!on && document.body.dataset.page === 'favoritos') { if (Favs.list.length) b.closest('.pc')?.remove(); else render(); }
 });
 
+const cartLink = () => `${location.href.split('#')[0]}#/compartido?c=${encodeURIComponent(Cart.items.map(i => `${i.sku}*${i.qty}`).join('~'))}`;
+const sharedItems = q => String(q.get('c') || '').split('~').slice(0, 60).map(x => { const [sku, n] = x.split('*'); const p = BY_SKU.get(sku); return p && canBuy(p) ? { p, qty: Math.max(1, Math.min(p.stock, parseInt(n, 10) || 1)) } : null; }).filter(Boolean);
+function sharedHTML(q) {
+  const items = sharedItems(q), net = items.reduce((n, i) => n + i.p.price * i.qty, 0);
+  return `${hdr('Carrito compartido', [['Carrito compartido']])}<div class="shell pad">${items.length ? `<div class="card" style="max-width:720px;margin-inline:auto"><h2>Te compartieron estos productos</h2>
+    <ul class="shared">${items.map(i => `<li><a href="#/producto/${encodeURIComponent(i.p.sku)}">${i.qty} × ${esc(i.p.name)}</a><b>${CLP(i.p.price * i.qty)}</b></li>`).join('')}</ul>
+    <div class="sum-row total"><span>Total con IVA</span><span>${CLP(CON_IVA(net))}</span></div><p class="src">Precios y stock de hoy, sin descuentos ni despacho.</p>
+    <button class="btn block" type="button" data-load-cart style="margin-top:16px">${icon('cart')} Poner en mi carrito</button></div>`
+    : `<div class="empty">${icon('cart')}<h3>Este enlace no tiene productos disponibles</h3><a class="btn" href="#/catalogo">Ir al catálogo</a></div>`}</div>`;
+}
+function bindShared(root, q) {
+  $('[data-load-cart]', root)?.addEventListener('click', () => {
+    sharedItems(q).forEach(i => { const have = Cart.qtyOf(i.p.sku); if (have < i.qty) Cart.add(i.p.sku, i.qty - have); });
+    location.hash = '#/carrito';
+  });
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-share-cart]')) return;
+  copyText(cartLink()).then(ok => toast(ok ? 'Enlace copiado: envíalo por donde quieras' : 'No se pudo copiar'));
+});
+
 ;
 const GROUP_ORDER = ['seguridad', 'protecciones', 'tableros', 'placas', 'cables', 'conexiones', 'luces', 'herramientas', 'redes', 'taller'];
 const GROUP_BLURB = {
@@ -2749,7 +2770,7 @@ function cartHTML() {
       <button class="btn block" type="submit" style="margin-top:20px">Preparar pedido ${icon('arrow', 'arrow')}</button></form></div>
     <aside class="card sticky"><h2>Resumen</h2><div id="sumbox">${sumRows()}</div>${offerNoteHTML()}
       <button class="btn ghost sm block" type="button" data-print style="margin-top:14px">${icon('download')} Imprimir o guardar PDF</button>
-      <p class="src" style="margin-top:14px">En esta etapa el pedido se coordina con la tienda; no se cobra nada en el sitio.</p><button class="btn ghost sm block" type="button" id="empty-cart" style="margin-top:14px">Vaciar carrito</button></aside></div></div>`;
+      <button class="btn ghost sm block" type="button" data-share-cart style="margin-top:10px">${icon('copy')} Copiar enlace de este carrito</button><p class="src" style="margin-top:14px">En esta etapa el pedido se coordina con la tienda; no se cobra nada en el sitio.</p><button class="btn ghost sm block" type="button" id="empty-cart" style="margin-top:14px">Vaciar carrito</button></aside></div></div>`;
 }
 function bindCart(root) {
   const f = $('#order', root); if (!f) return () => {};
@@ -2828,7 +2849,7 @@ function notFoundHTML() { return `<div class="shell notfound"><b>404</b><h1 styl
 
 ;
 let cleanup = [];
-const TITLES = { opiniones: 'Opiniones', favoritos: 'Mis favoritos', packs: 'Packs de cámaras', '': 'Cámaras y ferretería eléctrica', seguridad: 'Cámaras e instalación', catalogo: 'Ferretería eléctrica', carrito: 'Tu pedido', cotizar: 'Pide tu asesoría', nosotros: 'Quiénes somos', contacto: 'Contacto y ubicación', preguntas: 'Preguntas frecuentes', envios: 'Envíos y retiro', cambios: 'Cambios y devoluciones', terminos: 'Términos de compra', privacidad: 'Privacidad' };
+const TITLES = { opiniones: 'Opiniones', compartido: 'Carrito compartido', favoritos: 'Mis favoritos', packs: 'Packs de cámaras', '': 'Cámaras y ferretería eléctrica', seguridad: 'Cámaras e instalación', catalogo: 'Ferretería eléctrica', carrito: 'Tu pedido', cotizar: 'Pide tu asesoría', nosotros: 'Quiénes somos', contacto: 'Contacto y ubicación', preguntas: 'Preguntas frecuentes', envios: 'Envíos y retiro', cambios: 'Cambios y devoluciones', terminos: 'Términos de compra', privacidad: 'Privacidad' };
 
 function render() {
   const firstRender = !render.first;
@@ -2853,6 +2874,7 @@ function render() {
     case 'contacto': html = contactHTML(); break;
     case 'favoritos': html = favsPageHTML(); break;
     case 'packs': html = packsPageHTML(); break;
+    case 'compartido': html = sharedHTML(q); after = r => bindShared(r, q); break;
     case 'opiniones': html = reviewsPageHTML(); after = r => bindReview(r); break;
     case 'preguntas': html = faqPage(); break;
     case 'envios': case 'cambios': case 'terminos': case 'privacidad': html = policyHTML(name); break;
