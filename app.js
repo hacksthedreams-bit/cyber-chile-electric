@@ -1748,7 +1748,7 @@ const MARCO_CHILE = {
     "sections": [
       [
         "Uso en el prototipo",
-        "Tu navegador guarda el carrito, tus favoritos, los productos vistos, el tema claro u oscuro, el plazo de la oferta y los datos que escribas al preparar un pedido, para no pedírtelos de nuevo. Nada de eso se envía solo: tú decides si copias o envías el resumen. No se pide tu ubicación. El enlace externo al mapa se abre cuando el visitante lo elige."
+        "Tu navegador guarda el carrito, tus favoritos, los productos vistos, el tema claro u oscuro, el plazo de la oferta y los datos que escribas al preparar un pedido o una consulta, para no pedírtelos de nuevo. Nada de eso se envía solo: tú decides si copias o envías el resumen. No se pide tu ubicación. El enlace externo al mapa se abre cuando el visitante lo elige."
       ],
       [
         "Fines al activar la tienda",
@@ -2554,8 +2554,9 @@ document.addEventListener('click', e => {
 const installFor = n => { const t = INSTALACION.find(([c]) => n <= c); return t ? t[1] : null; };
 function installHTML() {
   return `<div class="card install"><span class="eyebrow">Instalación profesional</span><h2>Seguridad para ti y tu familia</h2><p class="src">Si quieres que instalemos tus cámaras, estos son los valores. Mano de obra referencial. Las cámaras, el grabador, el disco y el cable se cobran aparte.</p>
+    <p class="inst-hint">Toca cuántas cámaras quieres y lo anotamos en tu consulta.</p>
     <ul class="incl">${INCLUYE.map(t => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>
-    <ul>${INSTALACION.map(([n, v]) => `<li><span>${n === 1 ? '1 cámara' : `Hasta ${n} cámaras`}</span><b>desde ${CLP(v)}<small>+ IVA · ${CLP(CON_IVA(v))} con IVA</small></b></li>`).join('')}</ul>
+    <ul>${INSTALACION.map(([n, v]) => `<li><button type="button" data-plan="${n}" aria-pressed="false"><span>${n === 1 ? '1 cámara' : `Hasta ${n} cámaras`}</span><b>desde ${CLP(v)}<small>+ IVA · ${CLP(CON_IVA(v))} con IVA</small></b></button></li>`).join('')}</ul>
     <p class="src">Más de ${INSTALACION[INSTALACION.length - 1][0]} cámaras se cotiza en terreno. El valor final depende de alturas, distancias y canalización.</p></div>`;
 }
 
@@ -2924,13 +2925,27 @@ function bindProduct(root, sku) {
 const ORDER = Object.assign({ nombre: '', correo: '', telefono: '', entrega: 'retiro', comuna: '', region: '', nota: '' }, store.get('order', {}));
 function orderText(o) {
   const lines = Cart.items.map(i => { const p = BY_SKU.get(i.sku); return `• ${i.qty} × ${p.name} (SKU ${p.sku}) — ${CLP(p.price * i.qty)}`; });
-  return `Pedido para Cyber Chile Electric\n\n${lines.join('\n')}\n\nNeto: ${CLP(Cart.total())}${discount() ? `\nDescuento primera compra ${OFERTA.porciento}% (vence ${offerUntil()}): -${CLP(discount())}` : ''}\nIVA 19%: ${CLP(IVA(neto()))}\nTotal: ${CLP(CON_IVA(neto()))} (sin despacho)\nEntrega: ${o.entrega === 'retiro' ? 'Retiro en Batuco' : `Despacho a ${o.comuna}${o.region ? ', ' + o.region : ''}`}\n\nNombre: ${o.nombre}\nCorreo: ${o.correo}\nTeléfono: ${o.telefono || '—'}${o.nota ? `\nNota: ${o.nota}` : ''}`;
+  return `Pedido para Cyber Chile Electric\n\n${lines.join('\n')}\n\nNeto: ${CLP(Cart.total())}${discount() ? `\nDescuento primera compra ${OFERTA.porciento}% (vence ${offerUntil()}): -${CLP(discount())}` : ''}\nIVA 19%: ${CLP(IVA(neto()))}\nTotal: ${CLP(CON_IVA(neto()))} (sin despacho)\nEntrega: ${o.entrega === 'retiro' ? 'Retiro en Batuco' : `Despacho a ${o.comuna}${o.region ? ', ' + o.region : ''}`}\n\nNombre: ${o.nombre}\nCorreo: ${o.correo || '—'}\nTeléfono: ${o.telefono || '—'}${o.nota ? `\nNota: ${o.nota}` : ''}`;
 }
 function sendButtons(text, subject) {
   const wa = waLink(text), mail = CT.correo ? `mailto:${CT.correo}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` : '';
   return `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" type="button" data-copy="#sumtxt">${icon('copy')} Copiar resumen</button>${wa ? `<a class="btn amber" href="${wa}" target="_blank" rel="noopener noreferrer">${icon('wa')} Enviar por WhatsApp</a>` : ''}${mail ? `<a class="btn ghost" href="${mail}">${icon('mail')} Enviar por correo</a>` : ''}</div>${wa || mail ? '' : `<p class="src" style="max-width:52ch">Aún no hay un canal de recepción conectado, así que nada se envía solo. Copia el resumen y envíalo a la tienda.</p>`}`;
 }
 const sumRows = () => `<div class="sum-row"><span>Neto</span><span>${CLP(Cart.total())}</span></div>${discount() ? `<div class="sum-row off"><span>Descuento primera compra (${OFERTA.porciento}%)</span><span>-${CLP(discount())}</span></div>` : ''}<div class="sum-row"><span>IVA 19%</span><span>${CLP(IVA(neto()))}</span></div><div class="sum-row"><span>Despacho</span><span>Se informa antes de pagar</span></div><div class="sum-row total"><span>Total con IVA</span><span>${CLP(CON_IVA(neto()))}</span></div>`;
+
+function faltaContacto(d) {
+  const correo = d.correo.trim();
+  if (!d.nombre.trim()) return ['nombre', 'Escribe tu nombre.'];
+  if (correo && !/^\S+@\S+\.\S+$/.test(correo)) return ['correo', 'Revisa tu correo.'];
+  if (!correo && d.telefono.replace(/\D/g, '').length < 8) return ['telefono', 'Déjanos un teléfono (8 números o más) o un correo.'];
+  return null;
+}
+function marcarError(f, err, campo, msg) {
+  $$('[aria-invalid]', f).forEach(x => x.removeAttribute('aria-invalid'));
+  err.textContent = msg; err.hidden = !msg;
+  if (msg) { const el = f.elements[campo]; el.setAttribute('aria-invalid', 'true'); el.focus(); }
+  return !!msg;
+}
 
 function printQuote() {
   if (!Cart.items.length) return;
@@ -2963,8 +2978,8 @@ function cartHTML() {
     <div class="card"><h2>Productos (${Cart.count()})</h2><div id="clines">${Cart.items.map(lineHTML).join('')}</div></div>
     <form class="card" id="order" novalidate><h2>Tus datos</h2><div class="form-grid">
       <div class="field"><label for="o-n">Nombre y apellido</label><input class="input" id="o-n" name="nombre" autocomplete="name" required value="${esc(o.nombre)}"></div>
-      <div class="field"><label for="o-c">Correo</label><input class="input" id="o-c" name="correo" type="email" autocomplete="email" required value="${esc(o.correo)}"></div>
-      <div class="field full"><label for="o-t">Teléfono o WhatsApp <small>(opcional)</small></label><input class="input" id="o-t" name="telefono" type="tel" autocomplete="tel" value="${esc(o.telefono)}"></div>
+      <div class="field"><label for="o-t">Teléfono o WhatsApp</label><input class="input" id="o-t" name="telefono" type="tel" autocomplete="tel" value="${esc(o.telefono)}"></div>
+      <div class="field full"><label for="o-c">Correo <small>(si no dejas teléfono)</small></label><input class="input" id="o-c" name="correo" type="email" autocomplete="email" value="${esc(o.correo)}"></div>
       <div class="field full"><span class="l" style="font-weight:600;font-size:14px">¿Cómo quieres recibirlo?</span><div class="choice">
         <label><input type="radio" name="entrega" value="retiro" ${o.entrega === 'retiro' ? 'checked' : ''}><span><b>Retiro en Batuco</b><small>Coordinamos día y horario contigo.</small></span></label>
         <label><input type="radio" name="entrega" value="despacho" ${o.entrega === 'despacho' ? 'checked' : ''}><span><b>Despacho</b><small>Costo y plazo se informan antes de pagar.</small></span></label></div></div>
@@ -2986,8 +3001,8 @@ function bindCart(root) {
   f.addEventListener('change', e => { if (e.target.name === 'entrega') $$('[data-desp]', f).forEach(x => x.hidden = e.target.value === 'retiro'); });
   f.addEventListener('submit', e => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(f)); Object.assign(ORDER, d); store.set('order', ORDER);
-    const err = $('#o-err', f); const bad = !d.nombre.trim() ? 'Escribe tu nombre.' : !/^\S+@\S+\.\S+$/.test(d.correo) ? 'Revisa tu correo.' : d.entrega === 'despacho' && !d.comuna.trim() ? 'Indica la comuna de despacho.' : '';
-    if (bad) { err.textContent = bad; err.hidden = false; return; }
+    const [campo, bad] = faltaContacto(d) || (d.entrega === 'despacho' && !d.comuna.trim() ? ['comuna', 'Indica la comuna de despacho.'] : ['', '']);
+    if (marcarError(f, $('#o-err', f), campo, bad)) return;
     const text = orderText(d);
     $('#vista').innerHTML = `${hdr('Pedido listo', [['Carrito', '#/carrito'], ['Resumen']])}<div class="shell pad"><div class="card ok-box"><span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span><h2 style="margin:0">Tu pedido está listo para enviar</h2><p class="lead">Revisa el resumen y envíalo a la tienda para confirmar disponibilidad, despacho y forma de pago.</p><pre class="summary" id="sumtxt">${esc(text)}</pre>${sendButtons(text, 'Pedido Cyber Chile Electric')}<a class="btn ghost sm" href="#/catalogo">Seguir comprando</a></div></div>`;
     scrollTo({ top: 0, behavior: 'smooth' });
@@ -3003,13 +3018,13 @@ function quoteHTML(q) {
   const cams = inst === 'carrito' ? Cart.items.map(x => BY_SKU.get(x.sku)).filter(isCam) : [BY_SKU.get(inst)].filter(isCam);
   const pre = cams.length ? `Hola, quiero instalar: ${cams.map(c => `${c.name} (SKU ${c.sku})`).join(', ')}.` : pk ? `Hola, quiero el pack "${pk.nombre}" con instalación (desde ${CLP(packNet(pk) + installFor(packCams(pk)))} + IVA).` : p ? `Hola, quiero consultar por: ${p.name} (SKU ${p.sku}).` : plan ? `${plan}\n\nQuiero que me ayuden a ajustar este plan a mi espacio.` : '';
   return `${hdr('Pide tu <span class="grad-text">asesoría</span>', [['Asesoría']], 'Cuéntanos qué necesitas y te respondemos con una propuesta clara.')}
-  <div class="shell pad"><div class="contact-grid"><div style="display:grid;gap:22px;align-content:start">${installHTML()}<div class="card"><h2>Qué conviene contarnos</h2>
+  <div class="shell pad">${pre ? '<button class="btn block jump" type="button" data-jump>Completar mis datos ↓</button>' : ''}<div class="contact-grid"><div style="display:grid;gap:22px;align-content:start">${installHTML()}<div class="card"><h2>Qué conviene contarnos</h2>
     ${[['Dónde es', 'Comuna y tipo de recinto: casa, local o bodega.'], ['Qué quieres ver o hacer', 'Accesos, patio, caja, bodega… o el trabajo eléctrico que necesitas.'], ['Qué ya tienes', 'Equipos, grabador o cableado existentes.']].map(([t, d]) => `<div class="cfact">${icon('check')}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></div>
     <form class="card" id="quote" novalidate><div class="form-grid">
-      <div class="field"><label for="q-n">Nombre</label><input class="input" id="q-n" name="nombre" autocomplete="name" required></div>
-      <div class="field"><label for="q-c">Correo</label><input class="input" id="q-c" name="correo" type="email" autocomplete="email" required></div>
-      <div class="field"><label for="q-t">Teléfono o WhatsApp <small>(opcional)</small></label><input class="input" id="q-t" name="telefono" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="q-co">Comuna</label><input class="input" id="q-co" name="comuna" autocomplete="address-level2" placeholder="Batuco, Lampa…"></div>
+      <div class="field"><label for="q-n">Nombre</label><input class="input" id="q-n" name="nombre" autocomplete="name" required value="${esc(ORDER.nombre)}"></div>
+      <div class="field"><label for="q-t">Teléfono o WhatsApp</label><input class="input" id="q-t" name="telefono" type="tel" autocomplete="tel" value="${esc(ORDER.telefono)}"></div>
+      <div class="field"><label for="q-c">Correo <small>(si no dejas teléfono)</small></label><input class="input" id="q-c" name="correo" type="email" autocomplete="email" value="${esc(ORDER.correo)}"></div>
+      <div class="field"><label for="q-co">Comuna</label><input class="input" id="q-co" name="comuna" autocomplete="address-level2" placeholder="Batuco, Lampa…" value="${esc(ORDER.comuna)}"></div>
       <div class="field full"><label for="q-e">Tipo de proyecto</label><select class="input" id="q-e" name="tipo"><option>Cámaras e instalación</option><option>Materiales eléctricos</option><option>Ambas cosas</option><option>Otra consulta</option></select></div>
       <div class="field full"><label for="q-m">Cuéntanos tu necesidad</label><textarea class="input" id="q-m" name="mensaje" rows="6" required>${esc(pre)}</textarea></div></div>
       <p class="src" id="q-err" role="alert" style="color:var(--red);margin-top:12px" hidden></p>
@@ -3018,11 +3033,24 @@ function quoteHTML(q) {
 function bindQuote(root) {
   const f = $('#quote', root); if (!f) return;
   if (!f.mensaje.value && !new URLSearchParams(location.hash.split('?')[1] || '').get('plan')) f.tipo.value = 'Cámaras e instalación';
+  const irAlForm = () => { f.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); (!f.nombre.value ? f.nombre : !f.telefono.value && !f.correo.value ? f.telefono : f.mensaje).focus({ preventScroll: true }); };
+  $('[data-jump]', root)?.addEventListener('click', irAlForm);
+  let anotado = '';
+  $$('[data-plan]', root).forEach(b => b.addEventListener('click', () => {
+    const [n, v] = INSTALACION.find(x => x[0] === +b.dataset.plan);
+    const linea = `Quiero instalar ${n === 1 ? '1 cámara' : `hasta ${n} cámaras`} (mano de obra desde ${CLP(v)} + IVA).`;
+    const actual = f.mensaje.value;
+    f.mensaje.value = anotado && actual.includes(anotado) ? actual.replace(anotado, linea) : actual.trim() ? `${actual.trim()}\n${linea}` : linea;
+    anotado = linea; f.tipo.value = 'Cámaras e instalación';
+    $$('[data-plan]', root).forEach(x => x.setAttribute('aria-pressed', x === b));
+    irAlForm();
+  }));
   f.addEventListener('submit', e => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(f)); const err = $('#q-err', f);
-    const bad = !d.nombre.trim() ? 'Escribe tu nombre.' : !/^\S+@\S+\.\S+$/.test(d.correo) ? 'Revisa tu correo.' : d.mensaje.trim().length < 8 ? 'Cuéntanos un poco más.' : '';
-    if (bad) { err.textContent = bad; err.hidden = false; return; }
-    const text = `Consulta para Cyber Chile Electric\nProyecto: ${d.tipo}\n\n${d.mensaje}\n\nNombre: ${d.nombre}\nCorreo: ${d.correo}\nTeléfono: ${d.telefono || '—'}\nComuna: ${d.comuna || '—'}`;
+    const [campo, bad] = faltaContacto(d) || (d.mensaje.trim().length < 8 ? ['mensaje', 'Cuéntanos un poco más.'] : ['', '']);
+    if (marcarError(f, err, campo, bad)) return;
+    Object.assign(ORDER, { nombre: d.nombre, correo: d.correo, telefono: d.telefono, comuna: d.comuna }); store.set('order', ORDER);
+    const text = `Consulta para Cyber Chile Electric\nProyecto: ${d.tipo}\n\n${d.mensaje}\n\nNombre: ${d.nombre}\nCorreo: ${d.correo || '—'}\nTeléfono: ${d.telefono || '—'}\nComuna: ${d.comuna || '—'}`;
     $('#vista').innerHTML = `${hdr('Mensaje listo', [['Asesoría', '#/cotizar'], ['Resumen']])}<div class="shell pad"><div class="card ok-box"><span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span><h2 style="margin:0">Tu consulta está lista</h2><p class="lead">Envíala a la tienda para recibir tu propuesta.</p><pre class="summary" id="sumtxt">${esc(text)}</pre>${sendButtons(text, 'Consulta Cyber Chile Electric')}<a class="btn ghost sm" href="#/">Volver al inicio</a></div></div>`;
     scrollTo({ top: 0, behavior: 'smooth' });
   });
